@@ -58,6 +58,7 @@ require('../commands/games')(register);
 require('../commands/moderation')(register);
 require('../commands/ai')(register);
 require('../commands/downloads')(register);
+require('../commands/stickers')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
