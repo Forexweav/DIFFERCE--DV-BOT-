@@ -7,28 +7,19 @@ const {
   DisconnectReason
 } = require('@whiskeysockets/baileys');
 const config = require('./src/config');
+const reminders = require('./lib/reminders');
 const { handleCommand, handleGroupEvent, handleStatusEvent, handleDeletedEvent } = require('./src/handlers');
 
 async function startDIFASI() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
   const { version } = await fetchLatestBaileysVersion();
-
-  const sock = makeWASocket({
-    version,
-    auth: state,
-    printQRInTerminal: false,
-    logger: pino({ level: 'silent' })
-  });
-
+  const sock = makeWASocket({ version, auth: state, printQRInTerminal: false, logger: pino({ level: 'silent' }) });
   sock.ev.on('creds.update', saveCreds);
-
   sock.ev.on('connection.update', async (update) => {
     const { connection, lastDisconnect, qr } = update;
-
     if (qr && !sock.authState.creds.registered) {
       console.log('DIFASI BOT: scan the QR code below to connect WhatsApp.');
       qrcode.generate(qr, { small: true });
-
       const pairingNumber = config.ownerNumber.replace(/[^0-9]/g, '');
       if (pairingNumber) {
         try {
@@ -39,11 +30,10 @@ async function startDIFASI() {
         }
       }
     }
-
     if (connection === 'open') {
       console.log('DIFASI BOT is connected to WhatsApp.');
+      reminders.restoreReminders(sock);
     }
-
     if (connection === 'close') {
       const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
       if (shouldReconnect) {
@@ -54,44 +44,28 @@ async function startDIFASI() {
       }
     }
   });
-
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
     for (const message of messages) {
       if (!message.message) continue;
-
       if (message.key.remoteJid === 'status@broadcast') {
         await handleStatusEvent(sock, message);
         continue;
       }
-
       if (type !== 'notify' || message.key.fromMe) continue;
-
-      const text = message.message.conversation ||
-        message.message.extendedTextMessage?.text || '';
-
+      const text = message.message.conversation || message.message.extendedTextMessage?.text || '';
       if (!text.startsWith(config.prefix)) continue;
-
       const command = text.slice(config.prefix.length).trim().split(/\s+/)[0].toLowerCase();
       const sender = message.key.participant || message.key.remoteJid;
-
       await handleCommand(sock, message, command, text, sender);
     }
   });
-
   sock.ev.on('group-participants.update', async (update) => {
-    try {
-      await handleGroupEvent(sock, update);
-    } catch (error) {
-      console.error('DIFASI group event failed:', error.code || error.name);
-    }
+    try { await handleGroupEvent(sock, update); }
+    catch (error) { console.error('DIFASI group event failed:', error.code || error.name); }
   });
-
   sock.ev.on('messages.delete', async (deletion) => {
-    try {
-      await handleDeletedEvent(sock, deletion);
-    } catch (error) {
-      console.error('DIFASI anti-delete failed:', error.code || error.name);
-    }
+    try { await handleDeletedEvent(sock, deletion); }
+    catch (error) { console.error('DIFASI anti-delete failed:', error.code || error.name); }
   });
 }
 
