@@ -1,51 +1,64 @@
 const config = require('./config');
-const menuText = require('./menu');
-
-function normalizeNumber(number) {
-  return String(number).replace(/[^0-9]/g, '');
-}
-
-async function sendReply(sock, message, text) {
-  await sock.sendMessage(message.key.remoteJid, { text }, { quoted: message });
-}
-
-async function handleCommand(sock, message, command, fullText, sender) {
-  const isOwner = normalizeNumber(sender) === normalizeNumber(config.ownerNumber);
-
-  switch (command) {
-    case 'menu':
-      await sendReply(sock, message, menuText());
-      break;
-
-    case 'ping':
-      await sendReply(sock, message, `🏓 *${config.botName} Pong!*\n\nBot is active.`);
-      break;
-
-    case 'alive':
-      await sendReply(sock, message, `✅ *${config.botName} is alive and running.*`);
-      break;
-
-    case 'owner':
-      await sendReply(sock, message, `👑 *Owner:* ${config.ownerNumber}\n\n${config.channelName}\n${config.channelLink}`);
-      break;
-
-    case 'setprefix':
-      if (!isOwner) {
-        await sendReply(sock, message, '❌ Owner only command.');
-        break;
-      }
-      const newPrefix = fullText.split(/\s+/)[1];
-      if (!newPrefix) {
-        await sendReply(sock, message, 'Usage: .setprefix <new-prefix>');
-        break;
-      }
-      config.prefix = newPrefix;
-      await sendReply(sock, message, `✅ Command prefix updated to: ${newPrefix}`);
-      break;
-
-    default:
-      await sendReply(sock, message, `Unknown command. Use ${config.prefix}menu to see available commands.`);
+const settings = require('../lib/settings');
+const { permissions, allowed } = require('../lib/permissions');
+const commands = new Map();
+function register(names, category, ownerOnly, description, run) {
+  const entry = { names, category, ownerOnly, description, run };
+  for (const name of names) {
+    if (commands.has(name)) throw new Error('Duplicate command: ' + name);
+    commands.set(name, entry);
   }
 }
-
+register(['menu','help'], 'General', false, 'Show command categories', async ctx => {
+  const groups = {};
+  for (const entry of new Set(commands.values())) {
+    if (entry.ownerOnly && !ctx.owner) continue;
+    (groups[entry.category] ||= []).push(settings.get().prefix + entry.names[0] + ' — ' + entry.description);
+  }
+  await ctx.reply([config.botName, ...Object.entries(groups).map(([name, lines]) => '\n*' + name + '*\n' + lines.join('\n')), '\n' + config.channelName, config.channelLink].join('\n'));
+});
+register(['ping'], 'General', false, 'Check response', ctx => ctx.reply('Pong!'));
+register(['alive'], 'General', false, 'Check bot status', ctx => ctx.reply(config.botName + ' is running.'));
+register(['owner'], 'General', false, 'Owner and channel', ctx => ctx.reply(config.ownerNumber + '\n' + config.channelLink));
+register(['settings'], 'Administration', true, 'View current settings', ctx => ctx.reply(JSON.stringify(settings.get(), null, 2)));
+register(['setprefix'], 'Administration', true, 'Set a persistent prefix', async ctx => {
+  const prefix = ctx.args[0];
+  if (ctx.args.length !== 1 || !prefix || prefix.length > 5 || /\s/.test(prefix)) return ctx.reply('Provide one prefix of 1–5 non-whitespace characters.');
+  settings.update({ prefix });
+  await ctx.reply('Prefix saved: ' + prefix);
+});
+async function changeMode(ctx, mode) {
+  if (!['public','private','inbox','groups'].includes(mode)) return ctx.reply('Choose public, private, inbox, or groups.');
+  settings.update({ mode });
+  await ctx.reply('Mode saved: ' + mode);
+}
+register(['setmode'], 'Administration', true, 'Choose public/private/inbox/groups', ctx => changeMode(ctx, ctx.args[0]));
+for (const mode of ['public','private','inbox','groups']) register([mode], 'Administration', true, 'Enable ' + mode + ' mode', ctx => changeMode(ctx, mode));
+register(['sudolist'], 'Administration', true, 'List privileged numbers', ctx => ctx.reply(settings.get().sudo.join('\n') || 'No sudo users.'));
+for (const action of ['addsudo','delsudo']) register([action], 'Administration', true, 'Manage privileged numbers', async ctx => {
+  const raw = ctx.args[0] || '';
+  const id = raw.replace(/^\+/, '');
+  if (ctx.args.length !== 1 || !/^\d{7,15}$/.test(id)) return ctx.reply('Provide one international phone number, 7–15 digits.');
+  const sudo = new Set(settings.get().sudo);
+  if (action === 'addsudo') sudo.add(id); else sudo.delete(id);
+  settings.update({ sudo: [...sudo] });
+  await ctx.reply('Sudo list saved.');
+});
+async function handleCommand(sock, message, command, text, sender) {
+  const chat = message.key.remoteJid;
+  if (!chat || chat === 'status@broadcast' || chat.endsWith('@broadcast')) return;
+  const access = permissions(sender);
+  if (!allowed(settings.get().mode, chat.endsWith('@g.us'), access.privileged)) return;
+  const reply = value => sock.sendMessage(chat, { text: String(value) }, { quoted: message });
+  try {
+    const entry = commands.get(command);
+    if (!entry) return await reply('Unknown command. Use ' + settings.get().prefix + 'menu.');
+    if (entry.ownerOnly && !access.owner) return await reply('Owner-only command.');
+    const args = text.slice(settings.get().prefix.length).trim().split(/\s+/).slice(1);
+    await entry.run({ args, reply, ...access });
+  } catch (error) {
+    console.error('DIFASI command failed:', command, error.code || error.name);
+    try { await reply('The command failed. Please try again.'); } catch (_) {}
+  }
+}
 module.exports = { handleCommand };
