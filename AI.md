@@ -1,11 +1,21 @@
 # DIFASI BOT AI
 
-DIFASI BOT supports AI chat and image generation through an OpenAI-compatible API.
+DIFASI BOT supports AI chat, image generation, and an automatic chatbot mode through an OpenAI-compatible API.
 
-## Commands
+## AI commands
 
 - `.ai <question or prompt>` — Ask DIFASI BOT AI a question.
 - `.imagine <image description>` — Generate an AI image.
+
+## Automatic chatbot
+
+- `.chatbot on` — Enable automatic replies in the current chat.
+- `.chatbot off` — Disable automatic replies in the current chat.
+- `.chatbot status` — View chatbot state and scope.
+- `.chatbot scope private|groups|both` — Choose where the chatbot replies.
+- `.chatbot reset` — Clear the chat conversation memory.
+
+Messages beginning with `.` are handled as commands and are not sent to the AI.
 
 ## Environment settings
 

@@ -3,6 +3,8 @@ const settings = require('../lib/settings');
 const groups = require('../lib/groups');
 const status = require('../lib/status');
 const moderation = require('../lib/moderation');
+const chatbot = require('../lib/chatbot');
+const ai = require('../lib/ai');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -59,6 +61,7 @@ require('../commands/moderation')(register);
 require('../commands/ai')(register);
 require('../commands/downloads')(register);
 require('../commands/stickers')(register);
+require('../commands/chatbot')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
@@ -81,26 +84,45 @@ async function handleCommand(sock, message, command, text, sender) {
 
 async function handleMessage(sock, message) {
   const chat = message.key.remoteJid;
-  if (!chat || !chat.endsWith('@g.us') || message.key.fromMe) return;
-  const sender = message.key.participant;
+  if (!chat || chat === 'status@broadcast' || chat.endsWith('@broadcast') || message.key.fromMe) return;
+  const isGroup = chat.endsWith('@g.us');
+  const sender = isGroup ? message.key.participant : chat;
   if (!sender) return;
-  const groupSettings = moderation.group(chat);
   const text = moderation.messageText(message);
   if (!text) return;
+
+  const groupSettings = moderation.group(chat);
   const violation = (groupSettings.antilink && moderation.hasLink(text)) || moderation.bannedWord(text, groupSettings.bannedWords);
-  if (!violation) return;
-  try {
-    await sock.sendMessage(chat, { delete: message.key });
-    const warnings = moderation.addWarning(chat, sender);
-    if (warnings >= 3 && await groups.botIsAdmin(sock, chat)) {
-      await sock.groupParticipantsUpdate(chat, [sender], 'remove');
-      moderation.resetWarnings(chat, sender);
-      await sock.sendMessage(chat, { text: 'Removed after 3 warnings: @' + sender.split('@')[0], mentions: [sender] });
-    } else {
-      await sock.sendMessage(chat, { text: 'Warning ' + warnings + '/3 for @' + sender.split('@')[0] + '.', mentions: [sender] });
+  if (violation) {
+    try {
+      await sock.sendMessage(chat, { delete: message.key });
+      const warnings = moderation.addWarning(chat, sender);
+      if (warnings >= 3 && await groups.botIsAdmin(sock, chat)) {
+        await sock.groupParticipantsUpdate(chat, [sender], 'remove');
+        moderation.resetWarnings(chat, sender);
+        await sock.sendMessage(chat, { text: 'Removed after 3 warnings: @' + sender.split('@')[0], mentions: [sender] });
+      } else {
+        await sock.sendMessage(chat, { text: 'Warning ' + warnings + '/3 for @' + sender.split('@')[0] + '.', mentions: [sender] });
+      }
+    } catch (error) {
+      console.error('DIFASI moderation failed:', error.code || error.name);
     }
+    return;
+  }
+
+  if (text.startsWith(config.prefix)) return;
+  if (!chatbot.shouldReply(chat, isGroup)) return;
+  try {
+    const history = chatbot.chat(chat).history;
+    const answer = await ai.chat(text, history);
+    chatbot.addHistory(chat, 'user', text);
+    chatbot.addHistory(chat, 'assistant', answer);
+    await sock.sendMessage(chat, { text: answer }, { quoted: message });
   } catch (error) {
-    console.error('DIFASI moderation failed:', error.code || error.name);
+    console.error('DIFASI chatbot failed:', error.code || error.name);
+    try {
+      await sock.sendMessage(chat, { text: error.message || 'The AI chatbot is unavailable.' }, { quoted: message });
+    } catch (_) {}
   }
 }
 
