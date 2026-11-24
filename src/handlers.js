@@ -1,6 +1,7 @@
 const config = require('./config');
 const settings = require('../lib/settings');
 const groups = require('../lib/groups');
+const status = require('../lib/status');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -72,6 +73,7 @@ for (const action of ['addsudo', 'delsudo']) {
 }
 
 require('../commands/group')(register);
+require('../commands/status')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
@@ -139,4 +141,12 @@ async function handleGroupEvent(sock, update) {
   }
 }
 
-module.exports = { handleCommand, handleGroupEvent };
+async function handleStatusEvent(sock, message) {
+  await status.handleStatus(sock, message);
+}
+
+async function handleDeletedEvent(sock, deletion) {
+  await status.handleDeletedMessage(sock, deletion);
+}
+
+module.exports = { handleCommand, handleGroupEvent, handleStatusEvent, handleDeletedEvent };

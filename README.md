@@ -1,6 +1,6 @@
 # DIFASI BOT🤖
 
-A readable WhatsApp bot starter with owner controls, group tools, and a configurable command prefix.
+A readable WhatsApp bot starter with owner controls, group tools, status automation, and a configurable command prefix.
 
 [WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) · [Repository](https://github.com/Forexweav/DIFFERCE--DV-BOT-)
 
@@ -31,8 +31,13 @@ A readable WhatsApp bot starter with owner controls, group tools, and a configur
 | `.demote @user` | Demote a member |
 | `.add 256XXXXXXXXX` | Add a member by number |
 | `.poll Question | Option 1 | Option 2` | Create a poll |
+| `.autoview on/off` | Automatically view statuses |
+| `.autoreact on/off` | Automatically react to statuses |
+| `.setautoreact <emoji>` | Set the automatic reaction emoji |
+| `.antidelete on/off` | Enable or disable deleted-message recovery |
+| `.statussettings` | Show status tool settings |
 
-See `GROUPS.md` for placeholders, permissions, and examples.
+See `GROUPS.md` and `STATUS.md` for details.
 
 ## Quick start
 
@@ -59,13 +64,16 @@ Set variables in the hosting dashboard or export them in your shell. `.env.examp
 ## Repository layout
 
 ```text
-index.js             Connection, message, and group events
+index.js             Connection, message, group, and deletion events
 src/config.js        Branding and environment configuration
-src/handlers.js      Command routing and group events
+src/handlers.js      Command routing and event handling
 src/menu.js          WhatsApp menu
 lib/groups.js        Group settings and permission helpers
+lib/status.js        Status automation and anti-delete helpers
 commands/group.js    Group command implementations
+commands/status.js   Status command implementations
 GROUPS.md            Group feature guide
+STATUS.md            Status and anti-delete guide
 .env.example         Configuration reference
 Dockerfile           Container build
 Procfile             Worker process command
@@ -80,7 +88,7 @@ Run as a long-lived Node worker or container. Preserve `/app/auth_info_baileys` 
 
 ## Development status
 
-This is a starter, not a completed multi-session platform. Anti-link, advanced moderation, AI, downloaders, online pairing sites, SESSION_ID import, and multi-session management are not implemented. Documentation does not imply those features exist. Dependency installation, live WhatsApp pairing, and deployment have not been verified.
+This is a starter, not a completed multi-session platform. Advanced moderation, AI, downloaders, online pairing sites, SESSION_ID import, and multi-session management are not implemented. Documentation does not imply those features exist. Dependency installation, live WhatsApp pairing, and deployment have not been verified.
 
 The repository name is unchanged. The previously uploaded Vanguard archive is not used by this starter.
 

@@ -7,7 +7,7 @@ const {
   DisconnectReason
 } = require('@whiskeysockets/baileys');
 const config = require('./src/config');
-const { handleCommand, handleGroupEvent } = require('./src/handlers');
+const { handleCommand, handleGroupEvent, handleStatusEvent, handleDeletedEvent } = require('./src/handlers');
 
 async function startDIFASI() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
@@ -56,10 +56,15 @@ async function startDIFASI() {
   });
 
   sock.ev.on('messages.upsert', async ({ messages, type }) => {
-    if (type !== 'notify') return;
-
     for (const message of messages) {
-      if (!message.message || message.key.fromMe) continue;
+      if (!message.message) continue;
+
+      if (message.key.remoteJid === 'status@broadcast') {
+        await handleStatusEvent(sock, message);
+        continue;
+      }
+
+      if (type !== 'notify' || message.key.fromMe) continue;
 
       const text = message.message.conversation ||
         message.message.extendedTextMessage?.text || '';
@@ -78,6 +83,14 @@ async function startDIFASI() {
       await handleGroupEvent(sock, update);
     } catch (error) {
       console.error('DIFASI group event failed:', error.code || error.name);
+    }
+  });
+
+  sock.ev.on('messages.delete', async (deletion) => {
+    try {
+      await handleDeletedEvent(sock, deletion);
+    } catch (error) {
+      console.error('DIFASI anti-delete failed:', error.code || error.name);
     }
   });
 }
