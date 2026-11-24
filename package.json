@@ -1,7 +1,7 @@
 {
-  "name": "differce-dv-bot",
+  "name": "difasi-bot",
   "version": "1.0.0",
-  "description": "DIFFERCE WhatsApp bot",
+  "description": "DIFASI BOT WhatsApp automation bot",
   "main": "index.js",
   "type": "commonjs",
   "scripts": {
