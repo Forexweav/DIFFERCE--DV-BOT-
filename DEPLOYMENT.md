@@ -1,15 +1,8 @@
-# DIFASI BOT Deployment
-
-## Start command
-
-```bash
-npm install
-npm start
-```
-
-DIFASI BOT requires Node.js 18 or newer.
+# DIFASI BOT deployment
 
 ## Required environment variables
+
+Set these in your hosting dashboard:
 
 ```env
 OWNER_NUMBER=256759274861
@@ -19,31 +12,45 @@ PREFIX=.
 ## Optional environment variables
 
 ```env
-SESSION_ID=your_base64_encoded_baileys_credentials
-OPENAI_API_KEY=your_api_key
+SESSION_ID=
+OPENAI_API_KEY=
 OPENAI_API_URL=https://api.openai.com/v1
 OPENAI_MODEL=gpt-4o-mini
-DOWNLOADER_API_URL=https://your-downloader-api.example.com/
+DOWNLOADER_API_URL=
 ```
+
+## Free AI providers
+
+DIFASI BOT works with OpenAI-compatible APIs.
+
+### Groq
+
+```env
+OPENAI_API_KEY=your_groq_key
+OPENAI_API_URL=https://api.groq.com/openai/v1
+OPENAI_MODEL=llama-3.1-8b-instant
+```
+
+### OpenRouter
+
+```env
+OPENAI_API_KEY=your_openrouter_key
+OPENAI_API_URL=https://openrouter.ai/api/v1
+OPENAI_MODEL=meta-llama/llama-3.1-8b-instruct:free
+```
+
+Set the variables in your hosting dashboard, then restart or redeploy the bot. Never commit API keys to GitHub.
+
+## Deployment
+
+1. Import the GitHub repository into your hosting provider.
+2. Add the environment variables above.
+3. Start the bot with `npm start`.
+4. Scan the WhatsApp QR code if no `SESSION_ID` is supplied.
+5. Send `.menu` in WhatsApp to verify DIFASI BOT is running.
 
 ## Security
 
-Never commit these values to GitHub:
-
-- `SESSION_ID`
-- `OPENAI_API_KEY`
-- `auth_info_baileys`
-- `database`
-
-Set secrets in your hosting provider dashboard instead.
-
-## WhatsApp connection
-
-On first launch, scan the QR code shown in the hosting logs or use the pairing code sent to `OWNER_NUMBER`.
-
-After pairing, set `SESSION_ID` if you want the bot to restore its session automatically after restarts.
-
-## DIFASI BOT
-
-Owner: +256759274861  
-Channel: https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p
+- Never commit `.env`, API keys, or WhatsApp session credentials.
+- Keep `SESSION_ID` private; it contains WhatsApp login credentials.
+- Rotate any key that has been exposed.
