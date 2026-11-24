@@ -8,10 +8,18 @@ const {
 } = require('@whiskeysockets/baileys');
 const config = require('./src/config');
 const reminders = require('./lib/reminders');
+const session = require('./lib/session');
 const { handleCommand, handleMessage, handleGroupEvent, handleStatusEvent, handleDeletedEvent } = require('./src/handlers');
 
 async function startDIFASI() {
-  const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
+  try {
+    session.restoreSession();
+  } catch (error) {
+    console.error('DIFASI session restore failed:', error.message);
+    process.exit(1);
+  }
+
+  const { state, saveCreds } = await useMultiFileAuthState(session.authFolder);
   const { version } = await fetchLatestBaileysVersion();
   const sock = makeWASocket({ version, auth: state, printQRInTerminal: false, logger: pino({ level: 'silent' }) });
   sock.ev.on('creds.update', saveCreds);
