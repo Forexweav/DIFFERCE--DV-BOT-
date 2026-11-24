@@ -8,7 +8,7 @@ const {
 } = require('@whiskeysockets/baileys');
 const config = require('./src/config');
 const reminders = require('./lib/reminders');
-const { handleCommand, handleGroupEvent, handleStatusEvent, handleDeletedEvent } = require('./src/handlers');
+const { handleCommand, handleMessage, handleGroupEvent, handleStatusEvent, handleDeletedEvent } = require('./src/handlers');
 
 async function startDIFASI() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
@@ -52,6 +52,7 @@ async function startDIFASI() {
         continue;
       }
       if (type !== 'notify' || message.key.fromMe) continue;
+      await handleMessage(sock, message);
       const text = message.message.conversation || message.message.extendedTextMessage?.text || '';
       if (!text.startsWith(config.prefix)) continue;
       const command = text.slice(config.prefix.length).trim().split(/\s+/)[0].toLowerCase();

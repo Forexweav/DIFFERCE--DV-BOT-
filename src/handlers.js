@@ -2,6 +2,7 @@ const config = require('./config');
 const settings = require('../lib/settings');
 const groups = require('../lib/groups');
 const status = require('../lib/status');
+const moderation = require('../lib/moderation');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -54,6 +55,7 @@ require('../commands/group')(register);
 require('../commands/status')(register);
 require('../commands/utilities')(register);
 require('../commands/games')(register);
+require('../commands/moderation')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
@@ -71,6 +73,31 @@ async function handleCommand(sock, message, command, text, sender) {
   } catch (error) {
     console.error('DIFASI command failed:', command, error.code || error.name);
     try { await reply(error.message || 'The command failed. Please try again.'); } catch (_) {}
+  }
+}
+
+async function handleMessage(sock, message) {
+  const chat = message.key.remoteJid;
+  if (!chat || !chat.endsWith('@g.us') || message.key.fromMe) return;
+  const sender = message.key.participant;
+  if (!sender) return;
+  const groupSettings = moderation.group(chat);
+  const text = moderation.messageText(message);
+  if (!text) return;
+  const violation = (groupSettings.antilink && moderation.hasLink(text)) || moderation.bannedWord(text, groupSettings.bannedWords);
+  if (!violation) return;
+  try {
+    await sock.sendMessage(chat, { delete: message.key });
+    const warnings = moderation.addWarning(chat, sender);
+    if (warnings >= 3 && await groups.botIsAdmin(sock, chat)) {
+      await sock.groupParticipantsUpdate(chat, [sender], 'remove');
+      moderation.resetWarnings(chat, sender);
+      await sock.sendMessage(chat, { text: 'Removed after 3 warnings: @' + sender.split('@')[0], mentions: [sender] });
+    } else {
+      await sock.sendMessage(chat, { text: 'Warning ' + warnings + '/3 for @' + sender.split('@')[0] + '.', mentions: [sender] });
+    }
+  } catch (error) {
+    console.error('DIFASI moderation failed:', error.code || error.name);
   }
 }
 
@@ -103,4 +130,4 @@ async function handleDeletedEvent(sock, deletion) {
   await status.handleDeletedMessage(sock, deletion);
 }
 
-module.exports = { handleCommand, handleGroupEvent, handleStatusEvent, handleDeletedEvent };
+module.exports = { handleCommand, handleMessage, handleGroupEvent, handleStatusEvent, handleDeletedEvent };
