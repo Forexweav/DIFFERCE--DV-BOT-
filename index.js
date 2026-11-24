@@ -7,9 +7,9 @@ const {
   DisconnectReason
 } = require('@whiskeysockets/baileys');
 const config = require('./src/config');
-const { handleCommand } = require('./src/handlers');
+const { handleCommand, handleGroupEvent } = require('./src/handlers');
 
-async function startDIFFERCE() {
+async function startDIFASI() {
   const { state, saveCreds } = await useMultiFileAuthState('auth_info_baileys');
   const { version } = await fetchLatestBaileysVersion();
 
@@ -26,14 +26,14 @@ async function startDIFFERCE() {
     const { connection, lastDisconnect, qr } = update;
 
     if (qr && !sock.authState.creds.registered) {
-      console.log('DIFFERCE: scan the QR code below to connect WhatsApp.');
+      console.log('DIFASI BOT: scan the QR code below to connect WhatsApp.');
       qrcode.generate(qr, { small: true });
 
       const pairingNumber = config.ownerNumber.replace(/[^0-9]/g, '');
       if (pairingNumber) {
         try {
           const code = await sock.requestPairingCode(pairingNumber);
-          console.log(`DIFFERCE pairing code: ${code}`);
+          console.log('DIFASI BOT pairing code: ' + code);
         } catch (error) {
           console.error('Pairing code error:', error.message);
         }
@@ -41,16 +41,16 @@ async function startDIFFERCE() {
     }
 
     if (connection === 'open') {
-      console.log('DIFFERCE is connected to WhatsApp.');
+      console.log('DIFASI BOT is connected to WhatsApp.');
     }
 
     if (connection === 'close') {
       const shouldReconnect = lastDisconnect?.error?.output?.statusCode !== DisconnectReason.loggedOut;
       if (shouldReconnect) {
-        console.log('DIFFERCE reconnecting...');
-        startDIFFERCE();
+        console.log('DIFASI BOT reconnecting...');
+        startDIFASI();
       } else {
-        console.log('DIFFERCE logged out. Delete auth_info_baileys and restart to pair again.');
+        console.log('DIFASI BOT logged out. Delete auth_info_baileys and restart to pair again.');
       }
     }
   });
@@ -72,6 +72,14 @@ async function startDIFFERCE() {
       await handleCommand(sock, message, command, text, sender);
     }
   });
+
+  sock.ev.on('group-participants.update', async (update) => {
+    try {
+      await handleGroupEvent(sock, update);
+    } catch (error) {
+      console.error('DIFASI group event failed:', error.code || error.name);
+    }
+  });
 }
 
-startDIFFERCE();
+startDIFASI();

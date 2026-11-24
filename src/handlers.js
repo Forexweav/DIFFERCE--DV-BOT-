@@ -1,7 +1,9 @@
 const config = require('./config');
 const settings = require('../lib/settings');
+const groups = require('../lib/groups');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
+
 function register(names, category, ownerOnly, description, run) {
   const entry = { names, category, ownerOnly, description, run };
   for (const name of names) {
@@ -9,56 +11,132 @@ function register(names, category, ownerOnly, description, run) {
     commands.set(name, entry);
   }
 }
-register(['menu','help'], 'General', false, 'Show command categories', async ctx => {
-  const groups = {};
+
+register(['menu', 'help'], 'General', false, 'Show command categories', async ctx => {
+  const categories = {};
   for (const entry of new Set(commands.values())) {
     if (entry.ownerOnly && !ctx.owner) continue;
-    (groups[entry.category] ||= []).push(settings.get().prefix + entry.names[0] + ' — ' + entry.description);
+    (categories[entry.category] ||= []).push(settings.get().prefix + entry.names[0] + ' — ' + entry.description);
   }
-  await ctx.reply([config.botName, ...Object.entries(groups).map(([name, lines]) => '\n*' + name + '*\n' + lines.join('\n')), '\n' + config.channelName, config.channelLink].join('\n'));
+  await ctx.reply([
+    config.botName,
+    ...Object.entries(categories).map(([name, lines]) => '\n*' + name + '*\n' + lines.join('\n')),
+    '\n' + config.channelName,
+    config.channelLink
+  ].join('\n'));
 });
+
 register(['ping'], 'General', false, 'Check response', ctx => ctx.reply('Pong!'));
 register(['alive'], 'General', false, 'Check bot status', ctx => ctx.reply(config.botName + ' is running.'));
 register(['owner'], 'General', false, 'Owner and channel', ctx => ctx.reply(config.ownerNumber + '\n' + config.channelLink));
+
 register(['settings'], 'Administration', true, 'View current settings', ctx => ctx.reply(JSON.stringify(settings.get(), null, 2)));
+
 register(['setprefix'], 'Administration', true, 'Set a persistent prefix', async ctx => {
   const prefix = ctx.args[0];
-  if (ctx.args.length !== 1 || !prefix || prefix.length > 5 || /\s/.test(prefix)) return ctx.reply('Provide one prefix of 1–5 non-whitespace characters.');
+  if (ctx.args.length !== 1 || !prefix || prefix.length > 5 || /\s/.test(prefix)) {
+    return ctx.reply('Provide one prefix of 1–5 non-whitespace characters.');
+  }
   settings.update({ prefix });
   await ctx.reply('Prefix saved: ' + prefix);
 });
+
 async function changeMode(ctx, mode) {
-  if (!['public','private','inbox','groups'].includes(mode)) return ctx.reply('Choose public, private, inbox, or groups.');
+  if (!['public', 'private', 'inbox', 'groups'].includes(mode)) {
+    return ctx.reply('Choose public, private, inbox, or groups.');
+  }
   settings.update({ mode });
   await ctx.reply('Mode saved: ' + mode);
 }
+
 register(['setmode'], 'Administration', true, 'Choose public/private/inbox/groups', ctx => changeMode(ctx, ctx.args[0]));
-for (const mode of ['public','private','inbox','groups']) register([mode], 'Administration', true, 'Enable ' + mode + ' mode', ctx => changeMode(ctx, mode));
+for (const mode of ['public', 'private', 'inbox', 'groups']) {
+  register([mode], 'Administration', true, 'Enable ' + mode + ' mode', ctx => changeMode(ctx, mode));
+}
+
 register(['sudolist'], 'Administration', true, 'List privileged numbers', ctx => ctx.reply(settings.get().sudo.join('\n') || 'No sudo users.'));
-for (const action of ['addsudo','delsudo']) register([action], 'Administration', true, 'Manage privileged numbers', async ctx => {
-  const raw = ctx.args[0] || '';
-  const id = raw.replace(/^\+/, '');
-  if (ctx.args.length !== 1 || !/^\d{7,15}$/.test(id)) return ctx.reply('Provide one international phone number, 7–15 digits.');
-  const sudo = new Set(settings.get().sudo);
-  if (action === 'addsudo') sudo.add(id); else sudo.delete(id);
-  settings.update({ sudo: [...sudo] });
-  await ctx.reply('Sudo list saved.');
-});
+
+for (const action of ['addsudo', 'delsudo']) {
+  register([action], 'Administration', true, 'Manage privileged numbers', async ctx => {
+    const raw = ctx.args[0] || '';
+    const id = raw.replace(/^\+/, '');
+    if (ctx.args.length !== 1 || !/^\d{7,15}$/.test(id)) {
+      return ctx.reply('Provide one international phone number, 7–15 digits.');
+    }
+    const sudo = new Set(settings.get().sudo);
+    if (action === 'addsudo') sudo.add(id);
+    else sudo.delete(id);
+    settings.update({ sudo: [...sudo] });
+    await ctx.reply('Sudo list saved.');
+  });
+}
+
+require('../commands/group')(register);
+
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
   if (!chat || chat === 'status@broadcast' || chat.endsWith('@broadcast')) return;
+
+  const isGroup = chat.endsWith('@g.us');
   const access = permissions(sender);
-  if (!allowed(settings.get().mode, chat.endsWith('@g.us'), access.privileged)) return;
+  if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
+
   const reply = value => sock.sendMessage(chat, { text: String(value) }, { quoted: message });
+
   try {
     const entry = commands.get(command);
     if (!entry) return await reply('Unknown command. Use ' + settings.get().prefix + 'menu.');
     if (entry.ownerOnly && !access.owner) return await reply('Owner-only command.');
+
     const args = text.slice(settings.get().prefix.length).trim().split(/\s+/).slice(1);
-    await entry.run({ args, reply, ...access });
+    await entry.run({
+      sock,
+      message,
+      chat,
+      isGroup,
+      args,
+      reply,
+      sender,
+      ...access
+    });
   } catch (error) {
     console.error('DIFASI command failed:', command, error.code || error.name);
-    try { await reply('The command failed. Please try again.'); } catch (_) {}
+    try {
+      await reply(error.message || 'The command failed. Please try again.');
+    } catch (_) {}
   }
 }
-module.exports = { handleCommand };
+
+async function handleGroupEvent(sock, update) {
+  const chat = update.id;
+  if (!chat || !chat.endsWith('@g.us')) return;
+
+  const group = groups.getGroup(chat);
+  const metadata = await sock.groupMetadata(chat);
+  const groupName = metadata.subject || 'this group';
+  const count = metadata.participants.length;
+
+  if (update.action === 'add' && group.welcome) {
+    for (const participant of update.participants) {
+      const text = groups.fillTemplate(group.welcomeText, {
+        user: participant.split('@')[0],
+        group: groupName,
+        count
+      });
+      await sock.sendMessage(chat, { text, mentions: [participant] });
+    }
+  }
+
+  if (update.action === 'remove' && group.goodbye) {
+    for (const participant of update.participants) {
+      const text = groups.fillTemplate(group.goodbyeText, {
+        user: participant.split('@')[0],
+        group: groupName,
+        count
+      });
+      await sock.sendMessage(chat, { text, mentions: [participant] });
+    }
+  }
+}
+
+module.exports = { handleCommand, handleGroupEvent };
