@@ -38,7 +38,7 @@ async function changeMode(ctx, mode) {
   await ctx.reply('Mode saved: ' + mode);
 }
 register(['setmode'], 'Administration', true, 'Choose public/private/inbox/groups', ctx => changeMode(ctx, ctx.args[0]));
-for (const mode of ['public', 'private', 'inbox', 'groups']) register([mode], 'Administration', true, 'Enable ' + mode + ' mode', ctx => changeMode(ctx, mode));
+for (const mode of ['public', 'private', 'inbox', 'groups']) register([mode], 'Administration', true, 'Enable ' + mode + ' mode', ctx => changeMode(ctx, ctx.args[0]));
 register(['sudolist'], 'Administration', true, 'List privileged numbers', ctx => ctx.reply(settings.get().sudo.join('\n') || 'No sudo users.'));
 for (const action of ['addsudo', 'delsudo']) register([action], 'Administration', true, 'Manage privileged numbers', async ctx => {
   const raw = ctx.args[0] || '';
@@ -53,6 +53,7 @@ for (const action of ['addsudo', 'delsudo']) register([action], 'Administration'
 require('../commands/group')(register);
 require('../commands/status')(register);
 require('../commands/utilities')(register);
+require('../commands/games')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
