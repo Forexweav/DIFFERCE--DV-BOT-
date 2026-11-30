@@ -39,6 +39,22 @@ module.exports = function registerGroupCommands(register) {
     });
   }
 
+  register(['gctheme', 'setgctheme'], 'Groups', false, 'Set the group theme for all members', async ctx => {
+    await requireSenderAdmin(ctx);
+    await requireBotAdmin(ctx);
+    const text = ctx.args.join(' ').trim();
+    if (!text) return ctx.reply('Use: .gctheme Your theme text');
+    if (text.toLowerCase() === 'off') {
+      groups.updateGroup(ctx.chat, { theme: '' });
+      return ctx.reply('Group theme cleared.');
+    }
+    groups.updateGroup(ctx.chat, { theme: text });
+    await ctx.sock.groupUpdateDescription(ctx.chat, text);
+    const metadata = await ctx.sock.groupMetadata(ctx.chat);
+    const mentions = metadata.participants.map(item => item.id);
+    await ctx.sock.sendMessage(ctx.chat, { text: '🎨 *Group theme updated*\n' + text, mentions }, { quoted: ctx.message });
+  });
+
   register(['groupinfo'], 'Groups', false, 'Show group information', async ctx => {
     requireGroup(ctx);
     const metadata = await ctx.sock.groupMetadata(ctx.chat);
