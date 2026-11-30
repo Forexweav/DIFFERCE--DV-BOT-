@@ -1,5 +1,17 @@
 const groups = require('../lib/groups');
 
+const GC_THEMES = {
+  blue: 'Default-Blue@Minimal',
+  blueglow: 'Default-Blue@Tonal@Minimal',
+  emerald: 'Emerald@Minimal',
+  emeraldglow: 'Emerald@Tonal@Minimal',
+  pink: 'Pink@Minimal',
+  red: 'Red@Minimal',
+  royal: 'Royal-Blue@Minimal',
+  purple: 'Tyrian-Purple@Minimal',
+  green: 'WhatsApp-Green@Minimal'
+};
+
 module.exports = function registerGroupCommands(register) {
   function requireGroup(ctx) {
     if (!ctx.isGroup) throw new Error('This command works only in groups.');
@@ -39,20 +51,34 @@ module.exports = function registerGroupCommands(register) {
     });
   }
 
-  register(['gctheme', 'setgctheme'], 'Groups', false, 'Set the group theme for all members', async ctx => {
+  register(['gctheme', 'setgctheme'], 'Groups', false, 'Set the chat theme for every group member', async ctx => {
     await requireSenderAdmin(ctx);
-    await requireBotAdmin(ctx);
-    const text = ctx.args.join(' ').trim();
-    if (!text) return ctx.reply('Use: .gctheme Your theme text');
-    if (text.toLowerCase() === 'off') {
-      groups.updateGroup(ctx.chat, { theme: '' });
-      return ctx.reply('Group theme cleared.');
+    const choice = (ctx.args[0] || '').toLowerCase();
+    if (!choice || choice === 'list') {
+      return ctx.reply('*Group themes*\n' + Object.keys(GC_THEMES).map(n => '.gctheme ' + n).join('\n') + '\n.gctheme color #RRGGBB');
     }
-    groups.updateGroup(ctx.chat, { theme: text });
-    await ctx.sock.groupUpdateDescription(ctx.chat, text);
-    const metadata = await ctx.sock.groupMetadata(ctx.chat);
-    const mentions = metadata.participants.map(item => item.id);
-    await ctx.sock.sendMessage(ctx.chat, { text: '🎨 *Group theme updated*\n' + text, mentions }, { quoted: ctx.message });
+    try {
+      if (choice === 'color') {
+        const hex = (ctx.args[1] || '').replace('#', '');
+        if (!/^[0-9a-fA-F]{6}$/.test(hex)) return ctx.reply('Use: .gctheme color #FF0000');
+        if (typeof ctx.sock.setChatThemeColor !== 'function') throw new Error('setChatThemeColor is not available');
+        const argb = (0xFF000000 | parseInt(hex, 16)) >>> 0;
+        await ctx.sock.setChatThemeColor(ctx.chat, {
+          backgroundLightArgb: argb,
+          backgroundDarkArgb: argb,
+          isDoodleEnabled: false
+        });
+      } else {
+        const themeId = GC_THEMES[choice];
+        if (!themeId) return ctx.reply('Unknown theme. Send .gctheme list to see the options.');
+        if (typeof ctx.sock.setChatTheme !== 'function') throw new Error('setChatTheme is not available');
+        await ctx.sock.setChatTheme(ctx.chat, themeId);
+      }
+      await ctx.reply('Group theme applied.');
+    } catch (error) {
+      console.error('GCTHEME failed:', error.message);
+      await ctx.reply('The theme could not be applied. This WhatsApp connection may not support chat themes yet.');
+    }
   });
 
   register(['groupinfo'], 'Groups', false, 'Show group information', async ctx => {
