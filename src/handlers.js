@@ -5,6 +5,7 @@ const status = require('../lib/status');
 const moderation = require('../lib/moderation');
 const chatbot = require('../lib/chatbot');
 const ai = require('../lib/ai');
+const decor = require('../lib/decor');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -51,6 +52,16 @@ for (const action of ['addsudo', 'delsudo']) register([action], 'Administration'
   if (action === 'addsudo') sudo.add(id); else sudo.delete(id);
   settings.update({ sudo: [...sudo] });
   await ctx.reply('Sudo list saved.');
+});
+register(['decor'], 'Administration', true, 'Toggle or test decorative quotes', async ctx => {
+  const action = (ctx.args[0] || '').toLowerCase();
+  if (!action || action === 'status') return ctx.reply('Decorative quotes are ' + (settings.get().decor ? 'on' : 'off') + '. Use ' + settings.get().prefix + 'decor on, ' + settings.get().prefix + 'decor off, or ' + settings.get().prefix + 'decor test.');
+  if (action === 'on' || action === 'off') {
+    settings.update({ decor: action === 'on' });
+    return ctx.reply('Decorative quotes are now ' + (action === 'on' ? 'on' : 'off') + '.');
+  }
+  if (action === 'test') return ctx.reply(decor.quote('Decor Test', 'Hello 👋\nThis is a decorative quote test.\nhttps://example.com'));
+  return ctx.reply('Use on, off, test, or status.');
 });
 
 require('../commands/group')(register);
@@ -117,7 +128,8 @@ async function handleMessage(sock, message) {
     const answer = await ai.chat(text, history);
     chatbot.addHistory(chat, 'user', text);
     chatbot.addHistory(chat, 'assistant', answer);
-    await sock.sendMessage(chat, { text: answer }, { quoted: message });
+    const outgoing = settings.get().decor ? decor.quote('DIFASI AI', answer) : answer;
+    await sock.sendMessage(chat, { text: outgoing }, { quoted: message });
   } catch (error) {
     console.error('DIFASI chatbot failed:', error.code || error.name);
     try {
