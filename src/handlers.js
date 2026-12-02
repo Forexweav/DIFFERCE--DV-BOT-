@@ -82,7 +82,8 @@ async function handleCommand(sock, message, command, text, sender) {
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
   const reply = value => {
     const raw = String(value);
-    const outgoing = settings.get().decor && command !== 'decor' ? decor.quote(config.botName, raw) : raw;
+    const shouldDecorate = settings.get().decor && command !== 'decor' && command !== 'settings' && !raw.includes('@');
+    const outgoing = shouldDecorate ? decor.quote(config.botName, raw) : raw;
     return sock.sendMessage(chat, { text: outgoing }, { quoted: message });
   };
   try {
