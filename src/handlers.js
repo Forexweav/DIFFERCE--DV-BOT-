@@ -80,7 +80,11 @@ async function handleCommand(sock, message, command, text, sender) {
   const isGroup = chat.endsWith('@g.us');
   const access = permissions(sender);
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
-  const reply = value => sock.sendMessage(chat, { text: String(value) }, { quoted: message });
+  const reply = value => {
+    const raw = String(value);
+    const outgoing = settings.get().decor && command !== 'decor' ? decor.quote(config.botName, raw) : raw;
+    return sock.sendMessage(chat, { text: outgoing }, { quoted: message });
+  };
   try {
     const entry = commands.get(command);
     if (!entry) return await reply('Unknown command. Use ' + settings.get().prefix + 'menu.');
