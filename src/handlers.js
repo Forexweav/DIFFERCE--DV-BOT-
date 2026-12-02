@@ -80,9 +80,9 @@ async function handleCommand(sock, message, command, text, sender) {
   const isGroup = chat.endsWith('@g.us');
   const access = permissions(sender);
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
-  const reply = value => {
+  const reply = (value, options = {}) => {
     const raw = String(value);
-    const shouldDecorate = settings.get().decor && command !== 'decor' && command !== 'settings' && !raw.includes('@');
+    const shouldDecorate = !options.plain && settings.get().decor && command !== 'decor' && command !== 'settings' && !raw.includes('@');
     const outgoing = shouldDecorate ? decor.quote(config.botName, raw) : raw;
     return sock.sendMessage(chat, { text: outgoing }, { quoted: message });
   };
@@ -94,7 +94,7 @@ async function handleCommand(sock, message, command, text, sender) {
     await entry.run({ sock, message, chat, isGroup, args, reply, sender, ...access });
   } catch (error) {
     console.error('DIFASI command failed:', command, error.code || error.name);
-    try { await reply(error.message || 'The command failed. Please try again.'); } catch (_) {}
+    try { await reply(error.message || 'The command failed. Please try again.', { plain: true }); } catch (_) {}
   }
 }
 
