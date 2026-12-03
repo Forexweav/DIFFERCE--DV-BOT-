@@ -6,6 +6,7 @@ const moderation = require('../lib/moderation');
 const chatbot = require('../lib/chatbot');
 const ai = require('../lib/ai');
 const decor = require('../lib/decor');
+const swarm = require('../lib/swarm');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -74,6 +75,7 @@ require('../commands/downloads')(register);
 require('../commands/stickers')(register);
 require('../commands/chatbot')(register);
 require('../commands/profile')(register);
+require('../commands/swarm')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
@@ -81,8 +83,12 @@ async function handleCommand(sock, message, command, text, sender) {
   const isGroup = chat.endsWith('@g.us');
   const access = permissions(sender);
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
-  const reply = (value, options = {}) => {
+  const reply = async (value, options = {}) => {
     const raw = String(value);
+    if (!options.plain && !raw.includes('@') && swarm.enabledFor(command)) {
+      const sent = await swarm.send(sock, chat, raw, { key: command, quoted: message, title: config.botName + ' - ' + command.toUpperCase(), subtitle: 'Sticker Swarm' });
+      if (sent) return sent;
+    }
     const shouldDecorate = !options.plain && settings.get().decor && command !== 'decor' && command !== 'settings' && !raw.includes('@');
     const outgoing = shouldDecorate ? decor.quote(config.botName, raw) : raw;
     return sock.sendMessage(chat, { text: outgoing }, { quoted: message });
@@ -154,13 +160,15 @@ async function handleGroupEvent(sock, update) {
   if (update.action === 'add' && group.welcome) {
     for (const participant of update.participants) {
       const text = groups.fillTemplate(group.welcomeText, { user: participant.split('@')[0], group: groupName, count });
-      await sock.sendMessage(chat, { text, mentions: [participant] });
+      const decorated = await swarm.send(sock, chat, text, { key: 'welcome', mentions: [participant], title: config.botName + ' - WELCOME', subtitle: groupName });
+      if (!decorated) await sock.sendMessage(chat, { text, mentions: [participant] });
     }
   }
   if (update.action === 'remove' && group.goodbye) {
     for (const participant of update.participants) {
       const text = groups.fillTemplate(group.goodbyeText, { user: participant.split('@')[0], group: groupName, count });
-      await sock.sendMessage(chat, { text, mentions: [participant] });
+      const decorated = await swarm.send(sock, chat, text, { key: 'goodbye', mentions: [participant], title: config.botName + ' - GOODBYE', subtitle: groupName });
+      if (!decorated) await sock.sendMessage(chat, { text, mentions: [participant] });
     }
   }
 }
