@@ -7,6 +7,7 @@ const chatbot = require('../lib/chatbot');
 const ai = require('../lib/ai');
 const decor = require('../lib/decor');
 const swarm = require('../lib/swarm');
+const polls = require('../lib/polls');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -76,11 +77,13 @@ require('../commands/stickers')(register);
 require('../commands/chatbot')(register);
 require('../commands/profile')(register);
 require('../commands/swarm')(register);
+require('../commands/polls')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
   if (!chat || chat === 'status@broadcast' || chat.endsWith('@broadcast')) return;
   const isGroup = chat.endsWith('@g.us');
+  polls.attach(sock);
   const access = permissions(sender);
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
   const reply = async (value, options = {}) => {
@@ -111,6 +114,9 @@ async function handleMessage(sock, message) {
   const isGroup = chat.endsWith('@g.us');
   const sender = isGroup ? message.key.participant : chat;
   if (!sender) return;
+  polls.attach(sock);
+  polls.noteContact(sender, isGroup);
+  if (await polls.handleVote(sock, message)) return;
   const text = moderation.messageText(message);
   if (!text) return;
 
