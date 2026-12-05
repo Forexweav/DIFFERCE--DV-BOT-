@@ -2,5 +2,6 @@ node_modules
 .git
 .env
 auth_info_baileys
+database
 *.log
 *.zip
