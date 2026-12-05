@@ -5,6 +5,9 @@ const status = require('../lib/status');
 const moderation = require('../lib/moderation');
 const chatbot = require('../lib/chatbot');
 const ai = require('../lib/ai');
+const decor = require('../lib/decor');
+const swarm = require('../lib/swarm');
+const polls = require('../lib/polls');
 const { permissions, allowed } = require('../lib/permissions');
 const commands = new Map();
 
@@ -52,6 +55,16 @@ for (const action of ['addsudo', 'delsudo']) register([action], 'Administration'
   settings.update({ sudo: [...sudo] });
   await ctx.reply('Sudo list saved.');
 });
+register(['decor'], 'Administration', true, 'Toggle or test decorative quotes', async ctx => {
+  const action = (ctx.args[0] || '').toLowerCase();
+  if (!action || action === 'status') return ctx.reply('Decorative quotes are ' + (settings.get().decor ? 'on' : 'off') + '. Use ' + settings.get().prefix + 'decor on, ' + settings.get().prefix + 'decor off, or ' + settings.get().prefix + 'decor test.');
+  if (action === 'on' || action === 'off') {
+    settings.update({ decor: action === 'on' });
+    return ctx.reply('Decorative quotes are now ' + (action === 'on' ? 'on' : 'off') + '.');
+  }
+  if (action === 'test') return ctx.reply(decor.quote('Decor Test', 'Hello 👋\nThis is a decorative quote test.\nhttps://example.com'));
+  return ctx.reply('Use on, off, test, or status.');
+});
 
 require('../commands/group')(register);
 require('../commands/status')(register);
@@ -62,14 +75,27 @@ require('../commands/ai')(register);
 require('../commands/downloads')(register);
 require('../commands/stickers')(register);
 require('../commands/chatbot')(register);
+require('../commands/profile')(register);
+require('../commands/swarm')(register);
+require('../commands/polls')(register);
 
 async function handleCommand(sock, message, command, text, sender) {
   const chat = message.key.remoteJid;
   if (!chat || chat === 'status@broadcast' || chat.endsWith('@broadcast')) return;
   const isGroup = chat.endsWith('@g.us');
+  polls.attach(sock);
   const access = permissions(sender);
   if (!allowed(settings.get().mode, isGroup, access.privileged)) return;
-  const reply = value => sock.sendMessage(chat, { text: String(value) }, { quoted: message });
+  const reply = async (value, options = {}) => {
+    const raw = String(value);
+    if (!options.plain && !raw.includes('@') && swarm.enabledFor(command)) {
+      const sent = await swarm.send(sock, chat, raw, { key: command, quoted: message, title: config.botName + ' - ' + command.toUpperCase(), subtitle: 'Sticker Swarm' });
+      if (sent) return sent;
+    }
+    const shouldDecorate = !options.plain && settings.get().decor && command !== 'decor' && command !== 'settings' && !raw.includes('@');
+    const outgoing = shouldDecorate ? decor.quote(config.botName, raw) : raw;
+    return sock.sendMessage(chat, { text: outgoing }, { quoted: message });
+  };
   try {
     const entry = commands.get(command);
     if (!entry) return await reply('Unknown command. Use ' + settings.get().prefix + 'menu.');
@@ -78,7 +104,7 @@ async function handleCommand(sock, message, command, text, sender) {
     await entry.run({ sock, message, chat, isGroup, args, reply, sender, ...access });
   } catch (error) {
     console.error('DIFASI command failed:', command, error.code || error.name);
-    try { await reply(error.message || 'The command failed. Please try again.'); } catch (_) {}
+    try { await reply(error.message || 'The command failed. Please try again.', { plain: true }); } catch (_) {}
   }
 }
 
@@ -88,6 +114,9 @@ async function handleMessage(sock, message) {
   const isGroup = chat.endsWith('@g.us');
   const sender = isGroup ? message.key.participant : chat;
   if (!sender) return;
+  polls.attach(sock);
+  polls.noteContact(sender, isGroup);
+  if (await polls.handleVote(sock, message)) return;
   const text = moderation.messageText(message);
   if (!text) return;
 
@@ -117,7 +146,8 @@ async function handleMessage(sock, message) {
     const answer = await ai.chat(text, history);
     chatbot.addHistory(chat, 'user', text);
     chatbot.addHistory(chat, 'assistant', answer);
-    await sock.sendMessage(chat, { text: answer }, { quoted: message });
+    const outgoing = settings.get().decor ? decor.quote('DIFASI AI', answer) : answer;
+    await sock.sendMessage(chat, { text: outgoing }, { quoted: message });
   } catch (error) {
     console.error('DIFASI chatbot failed:', error.code || error.name);
     try {
@@ -136,13 +166,15 @@ async function handleGroupEvent(sock, update) {
   if (update.action === 'add' && group.welcome) {
     for (const participant of update.participants) {
       const text = groups.fillTemplate(group.welcomeText, { user: participant.split('@')[0], group: groupName, count });
-      await sock.sendMessage(chat, { text, mentions: [participant] });
+      const decorated = await swarm.send(sock, chat, text, { key: 'welcome', mentions: [participant], title: config.botName + ' - WELCOME', subtitle: groupName });
+      if (!decorated) await sock.sendMessage(chat, { text, mentions: [participant] });
     }
   }
   if (update.action === 'remove' && group.goodbye) {
     for (const participant of update.participants) {
       const text = groups.fillTemplate(group.goodbyeText, { user: participant.split('@')[0], group: groupName, count });
-      await sock.sendMessage(chat, { text, mentions: [participant] });
+      const decorated = await swarm.send(sock, chat, text, { key: 'goodbye', mentions: [participant], title: config.botName + ' - GOODBYE', subtitle: groupName });
+      if (!decorated) await sock.sendMessage(chat, { text, mentions: [participant] });
     }
   }
 }
