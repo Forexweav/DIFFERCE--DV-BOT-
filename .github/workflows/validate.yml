@@ -17,7 +17,7 @@ jobs:
       - name: Install dependencies
         run: npm install --ignore-scripts
       - name: Check Baileys runtime exports
-        run: node -e "const b = require('@whiskeysockets/baileys'); const required = ['default', 'useMultiFileAuthState', 'fetchLatestBaileysVersion', 'DisconnectReason', 'normalizeMessageContent', 'encryptedStream', 'MEDIA_PATH_MAP', 'MEDIA_HKDF_KEY_MAPPING', 'generateMessageIDV2']; const missing = required.filter(name => b[name] === undefined); if (missing.length) { console.error('Missing Baileys exports:', missing.join(', ')); process.exit(1); } console.log('Required Baileys exports are available.');"
+        run: node -e "const b = require('@whiskeysockets/baileys'); const required = ['default', 'useMultiFileAuthState', 'fetchLatestBaileysVersion', 'DisconnectReason', 'normalizeMessageContent', 'encryptedStream', 'MEDIA_PATH_MAP', 'MEDIA_HKDF_KEY_MAPPING', 'generateMessageIDV2', 'downloadContentFromMessage']; const missing = required.filter(name => b[name] === undefined); if (missing.length) { console.error('Missing Baileys exports:', missing.join(', ')); process.exit(1); } console.log('Required Baileys exports are available.');"
       - name: Run protocol unit tests
         run: npm test
       - name: Check JavaScript syntax
