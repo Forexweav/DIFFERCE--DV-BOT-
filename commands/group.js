@@ -1,4 +1,35 @@
 const groups = require('../lib/groups');
+const { downloadContentFromMessage } = require('@whiskeysockets/baileys');
+const { setGroupWallpaper } = require('../lib/chat-theme-protocol');
+
+const MAX_GROUP_WALLPAPER_BYTES = 10 * 1024 * 1024;
+
+async function downloadQuotedImage(ctx) {
+  const contextInfo = ctx.message?.message?.extendedTextMessage?.contextInfo;
+  const quoted = contextInfo?.quotedMessage;
+  if (!quoted) throw new Error('Reply directly to a photo with .gctheme.');
+  if (quoted.viewOnceMessage || quoted.viewOnceMessageV2 || quoted.viewOnceMessageV2Extension) {
+    throw new Error('View-once photos are not supported.');
+  }
+  const image = quoted.imageMessage;
+  if (!image) throw new Error('The replied message must contain a photo. Videos, stickers, and documents are not supported.');
+  if (image.fileLength && Number(image.fileLength) > MAX_GROUP_WALLPAPER_BYTES) {
+    throw new Error('The photo is too large. Please use an image up to 10 MB.');
+  }
+  const stream = await downloadContentFromMessage(image, 'image');
+  const chunks = [];
+  let total = 0;
+  for await (const chunk of stream) {
+    total += chunk.length;
+    if (total > MAX_GROUP_WALLPAPER_BYTES) {
+      stream.destroy();
+      throw new Error('The photo is too large. Please use an image up to 10 MB.');
+    }
+    chunks.push(chunk);
+  }
+  if (!total) throw new Error('WhatsApp returned an empty photo. Please try another image.');
+  return Buffer.concat(chunks, total);
+}
 
 module.exports = function registerGroupCommands(register) {
   function requireGroup(ctx) {
@@ -60,9 +91,12 @@ module.exports = function registerGroupCommands(register) {
     await ctx.sock.sendMessage(ctx.chat, { text: note, mentions }, { quoted: ctx.message });
   });
 
-  register(['gctheme'], 'Groups', false, 'Set the group wallpaper from a replied image', async ctx => {
-    requireGroup(ctx);
-    await ctx.reply('⚠️ Shared group photo themes are temporarily unavailable. The installed official Baileys version does not yet support the required group-wallpaper protocol. No group settings were changed.');
+  register(['gctheme'], 'Groups', false, 'Set the shared group wallpaper from a replied photo', async ctx => {
+    await requireSenderAdmin(ctx);
+    await requireBotAdmin(ctx);
+    const image = await downloadQuotedImage(ctx);
+    await setGroupWallpaper(ctx.sock, ctx.chat, image, { dimLevel: 0 });
+    await ctx.reply('🎨 The shared group wallpaper update was sent to WhatsApp. Check the group on supported WhatsApp versions; older versions may not display it.');
   });
 
   register(['hidetag'], 'Groups', false, 'Send a message with hidden mentions', async ctx => {
