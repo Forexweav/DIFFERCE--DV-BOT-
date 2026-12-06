@@ -54,6 +54,7 @@ for (const action of ['addsudo', 'delsudo']) register([action], 'Administration'
 });
 
 require('../commands/group')(register);
+require('../commands/dmtheme')(register);
 require('../commands/status')(register);
 require('../commands/utilities')(register);
 require('../commands/games')(register);
