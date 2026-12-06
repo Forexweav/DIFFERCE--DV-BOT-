@@ -39,9 +39,7 @@ function targetChatJid(rawNumber, currentChat) {
   if (!/^\d{7,15}$/.test(digits)) {
     throw new Error('Use an international phone number with country code, 7–15 digits. Example: .dmtheme 2567XXXXXXX');
   }
-  const jid = digits + '@s.whatsapp.net';
-  if (jid === currentChat) return jid;
-  return jid;
+  return digits + '@s.whatsapp.net';
 }
 
 module.exports = function registerDirectMessageThemeCommand(register) {
@@ -55,3 +53,5 @@ module.exports = function registerDirectMessageThemeCommand(register) {
     await ctx.reply('📨 Experimental wallpaper-setting request sent to ' + targetLabel + '. WhatsApp acceptance and what the recipient sees are not confirmed; please verify with the recipient.');
   });
 };
+
+module.exports.targetChatJid = targetChatJid;
