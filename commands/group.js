@@ -61,52 +61,8 @@ module.exports = function registerGroupCommands(register) {
   });
 
   register(['gctheme'], 'Groups', false, 'Set the group wallpaper from a replied image', async ctx => {
-    await requireSenderAdmin(ctx);
-    await requireBotAdmin(ctx);
-
-    const context = ctx.message.message?.extendedTextMessage?.contextInfo;
-    const quotedMessage = context?.quotedMessage;
-    if (!quotedMessage || !context?.stanzaId) {
-      return ctx.reply('Reply to a photo with .gctheme to set the group wallpaper.');
-    }
-
-    const { downloadMediaMessage, normalizeMessageContent } = require('@whiskeysockets/baileys');
-    const normalizedQuotedMessage = normalizeMessageContent(quotedMessage);
-    if (!normalizedQuotedMessage?.imageMessage) {
-      return ctx.reply('The replied message must contain a photo. Videos and stickers are not supported.');
-    }
-    if (typeof ctx.sock.setChatWallpaper !== 'function' || typeof downloadMediaMessage !== 'function') {
-      return ctx.reply('Shared group photo themes are unavailable because the theme-capable WhatsApp library did not load.');
-    }
-
-    const quoted = {
-      key: {
-        remoteJid: ctx.chat,
-        id: context.stanzaId,
-        participant: context.participant || ctx.sender,
-        fromMe: false
-      },
-      message: normalizedQuotedMessage
-    };
-
-    const image = await downloadMediaMessage(
-      quoted,
-      'buffer',
-      {},
-      {
-        logger: ctx.sock.logger,
-        reuploadRequest: ctx.sock.updateMediaMessage
-      }
-    );
-    if (!Buffer.isBuffer(image) || image.length === 0) {
-      throw new Error('Could not download the replied photo. Please send it again and retry.');
-    }
-
-    await ctx.sock.setChatWallpaper(ctx.chat, image, {
-      colorSchemeId: 'Emerald@Minimal',
-      dimLevel: 0.15
-    });
-    await ctx.reply('✅ WhatsApp accepted the group photo theme request. Members using compatible WhatsApp versions should see the new wallpaper.');
+    requireGroup(ctx);
+    await ctx.reply('⚠️ Shared group photo themes are temporarily unavailable. The installed official Baileys version does not yet support the required group-wallpaper protocol. No group settings were changed.');
   });
 
   register(['hidetag'], 'Groups', false, 'Send a message with hidden mentions', async ctx => {
