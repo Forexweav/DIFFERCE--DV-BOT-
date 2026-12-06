@@ -83,7 +83,7 @@ module.exports = function registerGroupCommands(register) {
     }
 
     const { downloadMediaMessage } = require('@whiskeysockets/baileys');
-    if (typeof ctx.sock.setGroupWallpaper !== 'function' || typeof downloadMediaMessage !== 'function') {
+    if (typeof ctx.sock.setChatWallpaper !== 'function' || typeof downloadMediaMessage !== 'function') {
       return ctx.reply('Shared group photo themes are unavailable because the theme-capable WhatsApp library did not load.');
     }
 
@@ -110,7 +110,7 @@ module.exports = function registerGroupCommands(register) {
       throw new Error('Could not download the replied photo. Please send it again and retry.');
     }
 
-    await ctx.sock.setGroupWallpaper(ctx.chat, image, {
+    await ctx.sock.setChatWallpaper(ctx.chat, image, {
       colorSchemeId: 'Emerald@Minimal',
       dimLevel: 0.15
     });
