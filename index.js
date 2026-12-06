@@ -28,7 +28,9 @@ async function startDIFASI() {
     if (qr && !sock.authState.creds.registered) {
       console.log('DIFASI BOT: scan the QR code below to connect WhatsApp.');
       qrcode.generate(qr, { small: true });
-      const pairingNumber = config.ownerNumber.replace(/[^0-9]/g, '');
+      // Pairing is opt-in for staging. OWNER_NUMBER remains an authorization identity only.
+      // Leave PAIRING_NUMBER unset to use the existing QR flow without requesting a code.
+      const pairingNumber = (process.env.PAIRING_NUMBER || '').replace(/[^0-9]/g, '');
       if (pairingNumber) {
         try {
           const code = await sock.requestPairingCode(pairingNumber);
