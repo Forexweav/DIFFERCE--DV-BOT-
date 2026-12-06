@@ -70,19 +70,11 @@ module.exports = function registerGroupCommands(register) {
       return ctx.reply('Reply to a photo with .gctheme to set the group wallpaper.');
     }
 
-    const hasImage = (message) => {
-      if (!message || typeof message !== 'object') return false;
-      if (message.imageMessage) return true;
-      return hasImage(message.ephemeralMessage?.message)
-        || hasImage(message.viewOnceMessage?.message)
-        || hasImage(message.viewOnceMessageV2?.message)
-        || hasImage(message.documentWithCaptionMessage?.message);
-    };
-    if (!hasImage(quotedMessage)) {
+    const { downloadMediaMessage, normalizeMessageContent } = require('@whiskeysockets/baileys');
+    const normalizedQuotedMessage = normalizeMessageContent(quotedMessage);
+    if (!normalizedQuotedMessage?.imageMessage) {
       return ctx.reply('The replied message must contain a photo. Videos and stickers are not supported.');
     }
-
-    const { downloadMediaMessage } = require('@whiskeysockets/baileys');
     if (typeof ctx.sock.setChatWallpaper !== 'function' || typeof downloadMediaMessage !== 'function') {
       return ctx.reply('Shared group photo themes are unavailable because the theme-capable WhatsApp library did not load.');
     }
@@ -94,7 +86,7 @@ module.exports = function registerGroupCommands(register) {
         participant: context.participant || ctx.sender,
         fromMe: false
       },
-      message: quotedMessage
+      message: normalizedQuotedMessage
     };
 
     const image = await downloadMediaMessage(
