@@ -5,4 +5,6 @@ COPY package.json ./
 RUN npm install --omit=dev
 COPY index.js ./
 COPY src ./src
+COPY commands ./commands
+COPY lib ./lib
 CMD ["npm", "start"]
