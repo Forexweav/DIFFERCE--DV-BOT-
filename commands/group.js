@@ -60,6 +60,63 @@ module.exports = function registerGroupCommands(register) {
     await ctx.sock.sendMessage(ctx.chat, { text: note, mentions }, { quoted: ctx.message });
   });
 
+  register(['gctheme'], 'Groups', false, 'Set the group wallpaper from a replied image', async ctx => {
+    await requireSenderAdmin(ctx);
+    await requireBotAdmin(ctx);
+
+    const context = ctx.message.message?.extendedTextMessage?.contextInfo;
+    const quotedMessage = context?.quotedMessage;
+    if (!quotedMessage || !context?.stanzaId) {
+      return ctx.reply('Reply to a photo with .gctheme to set the group wallpaper.');
+    }
+
+    const hasImage = (message) => {
+      if (!message || typeof message !== 'object') return false;
+      if (message.imageMessage) return true;
+      return hasImage(message.ephemeralMessage?.message)
+        || hasImage(message.viewOnceMessage?.message)
+        || hasImage(message.viewOnceMessageV2?.message)
+        || hasImage(message.documentWithCaptionMessage?.message);
+    };
+    if (!hasImage(quotedMessage)) {
+      return ctx.reply('The replied message must contain a photo. Videos and stickers are not supported.');
+    }
+
+    const { downloadMediaMessage } = require('@whiskeysockets/baileys');
+    if (typeof ctx.sock.setGroupWallpaper !== 'function' || typeof downloadMediaMessage !== 'function') {
+      return ctx.reply('Shared group photo themes are unavailable because the theme-capable WhatsApp library did not load.');
+    }
+
+    const quoted = {
+      key: {
+        remoteJid: ctx.chat,
+        id: context.stanzaId,
+        participant: context.participant || ctx.sender,
+        fromMe: false
+      },
+      message: quotedMessage
+    };
+
+    const image = await downloadMediaMessage(
+      quoted,
+      'buffer',
+      {},
+      {
+        logger: ctx.sock.logger,
+        reuploadRequest: ctx.sock.updateMediaMessage
+      }
+    );
+    if (!Buffer.isBuffer(image) || image.length === 0) {
+      throw new Error('Could not download the replied photo. Please send it again and retry.');
+    }
+
+    await ctx.sock.setGroupWallpaper(ctx.chat, image, {
+      colorSchemeId: 'Emerald@Minimal',
+      dimLevel: 0.15
+    });
+    await ctx.reply('✅ WhatsApp accepted the group photo theme request. Members using compatible WhatsApp versions should see the new wallpaper.');
+  });
+
   register(['hidetag'], 'Groups', false, 'Send a message with hidden mentions', async ctx => {
     await requireSenderAdmin(ctx);
     const metadata = await ctx.sock.groupMetadata(ctx.chat);
