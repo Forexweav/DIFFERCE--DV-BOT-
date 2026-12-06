@@ -96,7 +96,7 @@ module.exports = function registerGroupCommands(register) {
     await requireBotAdmin(ctx);
     const image = await downloadQuotedImage(ctx);
     await setGroupWallpaper(ctx.sock, ctx.chat, image, { dimLevel: 0 });
-    await ctx.reply('🎨 The shared group wallpaper update was sent to WhatsApp. Check the group on supported WhatsApp versions; older versions may not display it.');
+    await ctx.reply('📨 The shared group wallpaper request was sent. WhatsApp acceptance is not confirmed yet, so please check the group on a supported WhatsApp version. Members using older versions may not see the change.');
   });
 
   register(['hidetag'], 'Groups', false, 'Send a message with hidden mentions', async ctx => {
