@@ -2,17 +2,31 @@
 
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { targetChatJid } = require('../commands/dmtheme');
+const registerDmTheme = require('../commands/dmtheme');
 
-test('DM theme defaults to the current private chat', () => {
-  assert.equal(targetChatJid(undefined, '256700000000@s.whatsapp.net'), '256700000000@s.whatsapp.net');
+function getHandler() {
+  let handler;
+  registerDmTheme((names, category, adminOnly, description, run) => {
+    handler = run;
+  });
+  return handler;
+}
+
+test('DM theme explains that private-chat themes are personal', async () => {
+  const handler = getHandler();
+  let response = '';
+  await handler({
+    isGroup: false,
+    reply: async message => { response = message; }
+  });
+  assert.match(response, /personal to each account/);
+  assert.match(response, /cannot change another person/);
 });
 
-test('DM theme normalizes an international target number', () => {
-  assert.equal(targetChatJid('+256 700-000-001', '256700000000@s.whatsapp.net'), '256700000001@s.whatsapp.net');
-});
-
-test('DM theme rejects numbers without a valid international digit length', () => {
-  assert.throws(() => targetChatJid('12345', '256700000000@s.whatsapp.net'), /international phone number/);
-  assert.throws(() => targetChatJid('abc256700000001', '256700000000@s.whatsapp.net'), /international phone number/);
+test('DM theme directs group chats to gctheme', async () => {
+  const handler = getHandler();
+  await assert.rejects(
+    () => handler({ isGroup: true, reply: async () => {} }),
+    /Use \.gctheme in groups/
+  );
 });
