@@ -1,108 +1,144 @@
-# DIFASI BOT🤖
+<p align="center">
+  <img src="assets/forex-weaver-banner.svg" alt="FOREX WEAVER WhatsApp automation banner" width="100%">
+</p>
 
-A readable WhatsApp bot starter with owner controls, group tools, status automation, utilities, and a configurable command prefix.
+<h1 align="center">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ 📊📈</h1>
+<p align="center"><strong>WhatsApp Multi-Device Automation • Group Tools • Status Utilities</strong></p>
 
-[WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) · [Repository](https://github.com/Forexweav/DIFFERCE--DV-BOT-)
+<p align="center">
+  <a href="https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p"><img alt="WhatsApp Channel" src="https://img.shields.io/badge/WhatsApp-Join%20the%20channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://github.com/Forexweav/DIFFERCE--DV-BOT-"><img alt="GitHub Repository" src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github"></a>
+</p>
 
-## Owner and community
+<p align="center">
+  <img alt="Node.js 18+" src="https://img.shields.io/badge/Node.js-18%2B-339933?style=flat-square&logo=node.js&logoColor=white">
+  <img alt="Baileys 6.7" src="https://img.shields.io/badge/Baileys-6.7.x-25D366?style=flat-square">
+  <img alt="WhatsApp Multi Device" src="https://img.shields.io/badge/WhatsApp-Multi--Device-25D366?style=flat-square&logo=whatsapp&logoColor=white">
+  <img alt="JavaScript" src="https://img.shields.io/badge/JavaScript-CommonJS-F7DF1E?style=flat-square&logo=javascript&logoColor=111">
+</p>
 
-- Owner: +256759274861
-- Channel: 𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈
-- Default prefix: `.`
+---
 
-## Available commands
+## ✨ About
 
-| Command | Purpose |
+FOREX WEAVER is the community identity for this WhatsApp automation project. The repository currently contains a Node.js starter built with the Baileys library, with command handling, group utilities, status automation and general-purpose tools.
+
+> **Project status:** This is a starter implementation, not a finished multi-session platform. Features listed below reflect the code and documentation currently present in this repository.
+
+## 🚀 Deployment center
+
+| Resource | What you'll find |
 | --- | --- |
-| `.menu` | Display the menu |
-| `.ping` | Check response |
-| `.alive` | Show status |
-| `.owner` | Show owner and channel |
-| `.setprefix !` | Owner-only prefix change |
-| `.welcome on/off` | Enable or disable welcome messages |
-| `.goodbye on/off` | Enable or disable goodbye messages |
-| `.setwelcome <text>` | Set the welcome message |
-| `.setgoodbye <text>` | Set the goodbye message |
-| `.groupinfo` | Show group information |
-| `.tagall [message]` | Mention every member |
-| `.hidetag [message]` | Send a message with hidden mentions |
-| `.kick @user` | Remove a member |
-| `.promote @user` | Promote a member |
-| `.demote @user` | Demote a member |
-| `.add 256XXXXXXXXX` | Add a member by number |
-| `.poll Question | Option 1 | Option 2` | Create a poll |
-| `.autoview on/off` | Automatically view statuses |
-| `.autoreact on/off` | Automatically react to statuses |
-| `.setautoreact <emoji>` | Set the automatic reaction emoji |
-| `.antidelete on/off` | Enable or disable deleted-message recovery |
-| `.statussettings` | Show status tool settings |
-| `.calc <expression>` | Calculate an expression |
-| `.qr <text>` | Create a QR code |
-| `.shorturl <link>` | Shorten a link |
-| `.time [timezone]` | Show the current time |
-| `.base64 encode/decode <text>` | Convert Base64 text |
-| `.remind <time> <text>` | Set a reminder |
-| `.reminders` | List your reminders |
-| `.delreminder <id>` | Delete a reminder |
+| [Installation & deployment guide](DEPLOYMENT.md) | Setup notes and hosting considerations |
+| [Environment template](.env.example) | Configuration variable reference |
+| [Repository source](https://github.com/Forexweav/DIFFERCE--DV-BOT-) | Application code and updates |
+| [WhatsApp community channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) | Follow FOREX WEAVER updates |
 
-See `GROUPS.md`, `STATUS.md`, and `UTILITIES.md` for details.
+**Hosting note:** The current `render.yaml` is a legacy draft. The application does not currently expose an HTTP listener, so do not deploy it as a web service without first adapting the hosting configuration. Use a long-running worker/container and persistent storage for WhatsApp authentication data.
 
-## Quick start
+## 🔗 Pair your bot
 
-```sh
+This repository does **not** currently include a published online pairing website.
+
+To connect locally:
+
+1. Install Node.js 18 or newer.
+2. Install project dependencies with `npm install`.
+3. Set your own `OWNER_NUMBER` and `PREFIX` environment variables.
+4. Start the bot with `npm start`.
+5. Follow the terminal QR/pairing flow and link the device through WhatsApp → Linked devices.
+
+Example:
+
+```bash
 git clone https://github.com/Forexweav/DIFFERCE--DV-BOT-.git
 cd DIFFERCE--DV-BOT-
 npm install
-export OWNER_NUMBER=256759274861
+export OWNER_NUMBER=YOUR_INTERNATIONAL_NUMBER
 export PREFIX=.
 npm start
 ```
 
-The starter displays a terminal QR code and attempts phone-number pairing using OWNER_NUMBER. Use WhatsApp Linked Devices to connect. Keep pairing codes and session files private. Pairing has not been live-tested for this project.
+Keep your WhatsApp authentication folder private and persistent. Never commit session files, access tokens or API keys.
 
-## Environment configuration
+## 🧩 Features currently present
 
-| Variable | Default | Purpose |
-| --- | --- | --- |
-| OWNER_NUMBER | 256759274861 | Owner authorization and pairing number |
-| PREFIX | . | Initial command prefix |
+### Core
+- Command prefix configuration.
+- Menu, ping, alive and owner information commands.
+- Owner-only prefix configuration.
 
-Set variables in the hosting dashboard or export them in your shell. `.env.example` is a reference; automatic `.env` loading is not implemented.
+### Group tools
+- Welcome and goodbye message toggles and custom text.
+- Group information.
+- Tag all members and hidden mentions.
+- Kick, promote, demote and add member actions.
+- Group polls.
 
-## Repository layout
+### Status tools
+- Automatic status viewing toggle.
+- Automatic status reaction toggle and reaction emoji setting.
+- Anti-delete setting.
+- Status settings display.
 
-```text
-index.js              Connection and event handling
-src/config.js         Branding and environment configuration
-src/handlers.js       Command routing and event handling
-src/menu.js           WhatsApp menu
-lib/groups.js         Group settings and permission helpers
-lib/status.js         Status automation and anti-delete helpers
-lib/reminders.js      Reminder storage and scheduling
-commands/group.js     Group command implementations
-commands/status.js    Status command implementations
-commands/utilities.js Utility command implementations
-GROUPS.md             Group feature guide
-STATUS.md             Status and anti-delete guide
-UTILITIES.md          Utility feature guide
-.env.example          Configuration reference
-Dockerfile            Container build
-Procfile              Worker process command
-render.yaml           Legacy deployment draft; see hosting warning
-```
+### Utilities
+- Mathematical expression calculator.
+- QR-code image generation.
+- URL shortening through is.gd.
+- Time display for an IANA timezone.
+- Base64 encoding and decoding.
+- Personal reminders: create, list and delete.
 
-## Hosting and persistence
+## ⌨️ Command quick reference
 
-Run as a long-lived Node worker or container. Preserve `/app/auth_info_baileys` when using Docker, or `auth_info_baileys` in the working directory otherwise. Losing this directory requires linking WhatsApp again. Session files must never be committed.
+| Area | Commands |
+| --- | --- |
+| Core | `.menu`, `.ping`, `.alive`, `.owner`, `.setprefix !` |
+| Groups | `.welcome on/off`, `.goodbye on/off`, `.setwelcome <text>`, `.setgoodbye <text>`, `.groupinfo`, `.tagall [message]`, `.hidetag [message]`, `.kick @user`, `.promote @user`, `.demote @user`, `.add <number>`, `.poll Question | Option 1 | Option 2` |
+| Status | `.autoview on/off`, `.autoreact on/off`, `.setautoreact <emoji>`, `.antidelete on/off`, `.statussettings` |
+| Utilities | `.calc <expression>`, `.qr <text>`, `.shorturl <link>`, `.time [timezone]`, `.base64 encode/decode <text>`, `.remind <time> <text>`, `.reminders`, `.delreminder <id>` |
 
-**Render warning:** the existing render.yaml declares a web service, but the starter has no HTTP listener. Do not treat that deployment draft as ready. A worker or a corrected web-service configuration and persistent session storage are still needed. Hosting may involve charges.
+See the detailed guides: [Groups](GROUPS.md) · [Status](STATUS.md) · [Utilities](UTILITIES.md) · [Games](GAMES.md) · [Moderation](MODERATION.md) · [AI](AI.md) · [Sessions](SESSIONS.md).
 
-## Development status
+## ⚙️ Configuration
 
-This is a starter, not a completed multi-session platform. Advanced moderation, AI, downloaders, online pairing sites, SESSION_ID import, and multi-session management are not implemented. Documentation does not imply those features exist. Dependency installation, live WhatsApp pairing, and deployment have not been verified.
+| Variable | Purpose |
+| --- | --- |
+| `OWNER_NUMBER` | Your WhatsApp number in international format |
+| `PREFIX` | Command prefix; defaults to `.` |
+| `SESSION_ID` | Optional Base64-encoded Baileys credentials for session restore; keep private |
+| `OPENAI_API_KEY` | Optional API key for a compatible AI provider |
+| `OPENAI_API_URL` | Optional compatible API endpoint |
+| `OPENAI_MODEL` | Optional model name |
+| `DOWNLOADER_API_URL` | Optional external downloader endpoint |
 
-The repository name is unchanged. The previously uploaded Vanguard archive is not used by this starter.
+See [.env.example](.env.example). This starter does not automatically load a local `.env` file; configure variables in your shell or hosting dashboard.
 
-## Responsible use
+**Owner privacy:** Set your own owner number in your private hosting configuration. Do not publish personal owner numbers or group IDs in this README.
 
-Use only with accounts and chats you are authorized to manage. Do not use for spam, harassment, or privacy violations. WhatsApp automation can carry account restrictions; no availability or account-safety guarantee is provided.
+## 📁 Project guide
+
+- `index.js` — WhatsApp connection and event handling
+- `src/config.js` — bot configuration and branding
+- `src/handlers.js` — command routing
+- `src/menu.js` — WhatsApp menu text
+- `commands/` — group, status and utility commands
+- `lib/` — group settings, status helpers and reminders
+- `*.md` — feature and deployment guides
+
+## ⚠️ Known limitations
+
+- Pairing and live WhatsApp connectivity have not been verified in this repository.
+- A hosted pairing-code website is not included.
+- Multi-session management and SESSION_ID import are not implemented as a complete platform.
+- Advanced AI, media downloaders and expanded moderation features are not implemented in this starter.
+- The current source configuration still controls the runtime bot name; this README refresh changes repository presentation only.
+- The deployment draft needs adjustment before it is suitable for a web-service deployment.
+
+## 🤝 Community
+
+Follow the [FOREX WEAVER WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) for project updates.
+
+---
+
+<p align="center"><sub>FOREX WEAVER 📊📈 · Built with Node.js and Baileys · Use responsibly and only with accounts and groups you are authorized to manage.</sub></p>
