@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/forex-weaver-banner.svg" alt="DIFASI BOT WhatsApp automation banner" width="100%">
+  <img src="assets/file_0000000030e08208beab14efc5034bfe.gif" alt="DIFASI BOT WhatsApp automation banner" width="100%">
 </p>
 
 <h1 align="center">𝑫𝑰𝑭𝑨𝑺𝑰 𝑩❍𝑻🤖</h1>
