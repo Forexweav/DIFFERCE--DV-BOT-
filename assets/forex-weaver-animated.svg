@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="380" viewBox="0 0 1200 380" role="img" aria-labelledby="title desc">
+<title id="title">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈📉</title>
+<desc id="desc">Animated FOREX WEAVER banner with a moving blue and gold light sweep and animated market chart.</desc>
+<defs>
+  <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#050d1b"/><stop offset="1" stop-color="#111e3b"/></linearGradient>
+  <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+    <stop offset="0%" stop-color="#31c8ff"/><stop offset="48%" stop-color="#f5fbff"/><stop offset="100%" stop-color="#ffbd59">
+      <animate attributeName="offset" values="0;1;0" dur="4.8s" repeatCount="indefinite"/>
+    </stop>
+  </linearGradient>
+  <filter id="glow" x="-30%" y="-30%" width="160%" height="160%"><feGaussianBlur stdDeviation="5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+</defs>
+<rect width="1200" height="380" rx="28" fill="url(#bg)"/>
+<g opacity=".13" stroke="#8ab6ee" stroke-width="1">
+ <path d="M0 80H1200M0 150H1200M0 220H1200M0 290H1200"/>
+ <path d="M150 0V380M300 0V380M450 0V380M600 0V380M750 0V380M900 0V380M1050 0V380"/>
+</g>
+<path d="M0 300 L130 270 L240 288 L360 220 L470 245 L590 165 L710 205 L830 120 L950 150 L1080 72 L1200 95" fill="none" stroke="#16baff" stroke-width="5" opacity=".9" stroke-dasharray="1500" stroke-dashoffset="1500" filter="url(#glow)">
+ <animate attributeName="stroke-dashoffset" from="1500" to="0" dur="4s" repeatCount="indefinite"/>
+</path>
+<path d="M0 320 L150 305 L270 316 L390 270 L520 285 L660 230 L790 248 L930 195 L1060 208 L1200 170" fill="none" stroke="#ffb84d" stroke-width="3" opacity=".75" stroke-dasharray="1400" stroke-dashoffset="1400">
+ <animate attributeName="stroke-dashoffset" from="1400" to="0" dur="5.5s" repeatCount="indefinite"/>
+</path>
+<circle r="8" fill="#ffd27a" filter="url(#glow)">
+ <animateMotion dur="5.5s" repeatCount="indefinite" path="M0 300 L130 270 L240 288 L360 220 L470 245 L590 165 L710 205 L830 120 L950 150 L1080 72 L1200 95"/>
+</circle>
+<text x="600" y="155" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="53" font-weight="800" letter-spacing="1.5" fill="url(#shine)" filter="url(#glow)">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈📉
+ <animate attributeName="opacity" values=".82;1;.82" dur="2.6s" repeatCount="indefinite"/>
+</text>
+<text x="600" y="210" text-anchor="middle" fill="#c5d8f4" font-family="Arial, Helvetica, sans-serif" font-size="21" font-weight="600" letter-spacing="6">WHATSAPP AUTOMATION</text>
+<text x="600" y="255" text-anchor="middle" fill="#ffc46b" font-family="Arial, Helvetica, sans-serif" font-size="18" letter-spacing="4">MULTI-DEVICE • COMMUNITY • TOOLS</text>
+<rect x="420" y="280" width="360" height="3" rx="2" fill="#284b77"/>
+<rect x="420" y="280" width="75" height="3" rx="2" fill="#54cfff">
+ <animate attributeName="x" values="420;705;420" dur="3.5s" repeatCount="indefinite"/>
+</rect>
+</svg>
