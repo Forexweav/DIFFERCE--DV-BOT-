@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/forex-weaver-banner.svg" alt="FOREX WEAVER WhatsApp automation banner" width="100%">
+  <img src="assets/forex-weaver-animated.svg" alt="Animated 𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈📉 FOREX WEAVER banner" width="100%">
 </p>
 
 <h1 align="center">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ 📊📈</h1>
