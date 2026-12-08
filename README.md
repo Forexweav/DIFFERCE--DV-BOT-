@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/forex-weaver-banner.svg" alt="FOREX WEAVER WhatsApp automation banner" width="100%">
+  <img src="assets/forex-weaver-banner.svg" alt="DIFASI BOT WhatsApp automation banner" width="100%">
 </p>
 
-<h1 align="center">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ 📊📈</h1>
+<h1 align="center">𝑫𝑰𝑭𝑨𝑺𝑰 𝑩❍𝑻🤖</h1>
 <p align="center"><strong>WhatsApp Multi-Device Automation • Group Tools • Status Utilities</strong></p>
 
 <p align="center">
@@ -21,7 +21,7 @@
 
 ## ✨ About
 
-FOREX WEAVER is the community identity for this WhatsApp automation project. The repository currently contains a Node.js starter built with the Baileys library, with command handling, group utilities, status automation and general-purpose tools.
+DIFASI BOT is the community identity for this WhatsApp automation project. The repository currently contains a Node.js starter built with the Baileys library, with command handling, group utilities, status automation and general-purpose tools.
 
 > **Project status:** This is a starter implementation, not a finished multi-session platform. Features listed below reflect the code and documentation currently present in this repository.
 
@@ -32,7 +32,7 @@ FOREX WEAVER is the community identity for this WhatsApp automation project. The
 | [Installation & deployment guide](DEPLOYMENT.md) | Setup notes and hosting considerations |
 | [Environment template](.env.example) | Configuration variable reference |
 | [Repository source](https://github.com/Forexweav/DIFFERCE--DV-BOT-) | Application code and updates |
-| [WhatsApp community channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) | Follow FOREX WEAVER updates |
+| [WhatsApp community channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) | Follow DIFASI BOT updates |
 
 **Hosting note:** The current `render.yaml` is a legacy draft. The application does not currently expose an HTTP listener, so do not deploy it as a web service without first adapting the hosting configuration. Use a long-running worker/container and persistent storage for WhatsApp authentication data.
 
@@ -137,8 +137,8 @@ See [.env.example](.env.example). This starter does not automatically load a loc
 
 ## 🤝 Community
 
-Follow the [FOREX WEAVER WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) for project updates.
+Follow the [DIFASI BOT WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) for project updates.
 
 ---
 
-<p align="center"><sub>FOREX WEAVER 📊📈 · Built with Node.js and Baileys · Use responsibly and only with accounts and groups you are authorized to manage.</sub></p>
+<p align="center"><sub>DIFASI BOT 📊📈 · Built with Node.js and Baileys · Use responsibly and only with accounts and groups you are authorized to manage.</sub></p>
