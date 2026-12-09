@@ -1,13 +1,14 @@
 <p align="center">
-  <img src="assets/file_0000000030e08208beab14efc5034bfe.gif" alt="DIFASI BOT WhatsApp automation banner" width="100%">
+  <img src="assets/file_0000000030e08208beab14efc5034bfe.gif" alt="Forex Weaver WhatsApp bot banner" width="100%">
 </p>
 
-<h1 align="center">𝑫𝑰𝑭𝑨𝑺𝑰 𝑩❍𝑻🤖</h1>
-<p align="center"><strong>WhatsApp Multi-Device Automation • Group Tools • Status Utilities</strong></p>
+<h1 align="center">𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈</h1>
+<p align="center"><strong>WhatsApp Multi-Device Bot • Group Management • Status Tools • Utilities</strong></p>
+<p align="center">A community-driven WhatsApp automation project built with Node.js and Baileys.</p>
 
 <p align="center">
-  <a href="https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p"><img alt="WhatsApp Channel" src="https://img.shields.io/badge/WhatsApp-Join%20the%20channel-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
-  <a href="https://github.com/Forexweav/DIFFERCE--DV-BOT-"><img alt="GitHub Repository" src="https://img.shields.io/badge/GitHub-Repository-181717?style=for-the-badge&logo=github"></a>
+  <a href="https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p"><img alt="WhatsApp Channel" src="https://img.shields.io/badge/WHATSAPP-FOLLOW%20CHANNEL-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://github.com/Forexweav/DIFFERCE--DV-BOT-"><img alt="GitHub Repository" src="https://img.shields.io/badge/GITHUB-SOURCE%20CODE-181717?style=for-the-badge&logo=github&logoColor=white"></a>
 </p>
 
 <p align="center">
@@ -19,126 +20,137 @@
 
 ---
 
-## ✨ About
+## 🌟 ABOUT FOREX WEAVER
 
-DIFASI BOT is the community identity for this WhatsApp automation project. The repository currently contains a Node.js starter built with the Baileys library, with command handling, group utilities, status automation and general-purpose tools.
+**Forex Weaver** is a WhatsApp automation project focused on practical group administration, status utilities, and everyday helper commands. The project is built on **Node.js** and the **Baileys** WhatsApp Web library.
 
-> **Project status:** This is a starter implementation, not a finished multi-session platform. Features listed below reflect the code and documentation currently present in this repository.
+> **PROJECT STATUS**
+>
+> This repository is an evolving starter implementation. The feature list below describes functionality currently represented in this source tree; it does not claim that every feature of other bots is included or that every command has been live-tested on WhatsApp.
 
-## 🚀 Deployment center
+## 🧩 FEATURE DIRECTORY
 
-| Resource | What you'll find |
-| --- | --- |
-| [Installation & deployment guide](DEPLOYMENT.md) | Setup notes and hosting considerations |
-| [Environment template](.env.example) | Configuration variable reference |
-| [Repository source](https://github.com/Forexweav/DIFFERCE--DV-BOT-) | Application code and updates |
-| [WhatsApp community channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) | Follow DIFASI BOT updates |
+The feature map below is grouped in the same compact **Category | Features** style as the reference README. It lists commands and behavior found in this repository's current source.
 
-**Hosting note:** The current `render.yaml` is a legacy draft. The application does not currently expose an HTTP listener, so do not deploy it as a web service without first adapting the hosting configuration. Use a long-running worker/container and persistent storage for WhatsApp authentication data.
+| Category | Features |
+|:--|:--|
+| 👑 **OWNER TOOLS** | View bot settings, change command prefix, change bot mode, manage sudo users |
+| ⚙️ **BOT SETTINGS** | Public / Private / Inbox / Groups modes, persistent prefix and settings |
+| 🛡️ **GROUP SECURITY** | Anti-link, banned-word filter, warning counter, automatic removal after 3 warnings |
+| 👥 **GROUP MANAGEMENT** | Welcome / Goodbye messages, custom greeting text, Kick, Promote, Demote, Add, Tagall, Hidetag, Group Info, Polls |
+| 🗑️ **MESSAGE MODERATION** | Delete replied messages, lock / unlock group chat, update group name and description |
+| 👁️ **STATUS TOOLS** | Auto-view status, auto-react to status, set reaction emoji, status settings |
+| 🤖 **AI COMMANDS** | Ask AI, AI image generation, automatic chatbot, chatbot scope and conversation reset |
+| 🎮 **GAMES** | Rock-Paper-Scissors, Coin Flip |
+| 💰 **ECONOMY** | Balance, Daily Reward, Work, Gamble, Leaderboard |
+| 🎨 **STICKER TOOLS** | Create a sticker from a replied image or video |
+| 🧰 **UTILITIES** | Calculator, QR Code Generator, URL Shortener, Timezone Clock, Base64 Encoder / Decoder, Reminders |
+| ⬇️ **DOWNLOADERS** | Supported media download, YouTube audio (MP3), YouTube video, TikTok video |
 
-## 🔗 Pair your bot
+## 🚀 QUICK START
 
-This repository does **not** currently include a published online pairing website.
+### Requirements
+- Node.js 18 or newer
+- npm
+- A WhatsApp account you are authorized to link
 
-To connect locally:
-
-1. Install Node.js 18 or newer.
-2. Install project dependencies with `npm install`.
-3. Set your own `OWNER_NUMBER` and `PREFIX` environment variables.
-4. Start the bot with `npm start`.
-5. Follow the terminal QR/pairing flow and link the device through WhatsApp → Linked devices.
-
-Example:
+### Installation
 
 ```bash
 git clone https://github.com/Forexweav/DIFFERCE--DV-BOT-.git
 cd DIFFERCE--DV-BOT-
 npm install
+```
+
+Configure your environment:
+
+```bash
 export OWNER_NUMBER=YOUR_INTERNATIONAL_NUMBER
 export PREFIX=.
 npm start
 ```
 
-Keep your WhatsApp authentication folder private and persistent. Never commit session files, access tokens or API keys.
+Then follow the terminal QR/pairing flow and link the device through **WhatsApp → Linked devices**.
 
-## 🧩 Features currently present
+> Keep your WhatsApp authentication folder private and persistent. Never commit session files, access tokens, API keys, or private phone numbers.
 
-### Core
-- Command prefix configuration.
-- Menu, ping, alive and owner information commands.
-- Owner-only prefix configuration.
+## ⌨️ COMMAND QUICK REFERENCE
 
-### Group tools
-- Welcome and goodbye message toggles and custom text.
-- Group information.
-- Tag all members and hidden mentions.
-- Kick, promote, demote and add member actions.
-- Group polls.
+| Category | Commands |
+|:--|:--|
+| **Owner / Core** | `.menu`, `.help`, `.ping`, `.alive`, `.owner` |
+| **Bot Settings** | `.settings`, `.setprefix <prefix>`, `.setmode <mode>`, `.public`, `.private`, `.inbox`, `.groups`, `.sudolist`, `.addsudo <number>`, `.delsudo <number>` |
+| **Group Management** | `.welcome on/off`, `.goodbye on/off`, `.setwelcome <text>`, `.setgoodbye <text>`, `.groupinfo`, `.tagall [message]`, `.hidetag [message]`, `.add <number>`, `.kick @user`, `.promote @user`, `.demote @user`, `.poll Question | Option 1 | Option 2` |
+| **Group Security** | `.antilink on/off`, `.antiword add/remove/list <word>`, `.warn @user`, `.warnings @user`, `.resetwarn @user`, `.purge`, `.lock`, `.unlock`, `.setdesc <text>`, `.setname <name>` |
+| **Status** | `.autoview on/off`, `.autoreact on/off`, `.setautoreact <emoji>`, `.antidelete on/off`, `.statussettings` |
+| **AI** | `.ai <question>`, `.imagine <description>`, `.chatbot on/off/status`, `.chatbot scope private/groups/both`, `.chatbot reset` |
+| **Games & Economy** | `.rock`, `.paper`, `.scissors`, `.coinflip heads/tails`, `.balance`, `.daily`, `.work`, `.gamble <amount>`, `.leaderboard` |
+| **Stickers** | `.sticker` (reply to an image or short video) |
+| **Downloads** | `.download <URL>`, `.ytmp3 <URL>`, `.ytmp4 <URL>`, `.song <URL>`, `.ytvideo <URL>`, `.tiktok <URL>` |
+| **Utilities** | `.calc <expression>`, `.qr <text>`, `.shorturl <URL>`, `.time [timezone]`, `.base64 encode/decode <text>`, `.remind <time> <text>`, `.reminders`, `.delreminder <id>` |
 
-### Status tools
-- Automatic status viewing toggle.
-- Automatic status reaction toggle and reaction emoji setting.
-- Anti-delete setting.
-- Status settings display.
+More documentation: [Core](CORE.md) · [Groups](GROUPS.md) · [Moderation](MODERATION.md) · [Status](STATUS.md) · [AI](AI.md) · [Games & Economy](GAMES.md) · [Downloads](DOWNLOADS.md) · [Stickers](STICKERS.md) · [Utilities](UTILITIES.md) · [Sessions](SESSIONS.md).
 
-### Utilities
-- Mathematical expression calculator.
-- QR-code image generation.
-- URL shortening through is.gd.
-- Time display for an IANA timezone.
-- Base64 encoding and decoding.
-- Personal reminders: create, list and delete.
-
-## ⌨️ Command quick reference
-
-| Area | Commands |
-| --- | --- |
-| Core | `.menu`, `.ping`, `.alive`, `.owner`, `.setprefix !` |
-| Groups | `.welcome on/off`, `.goodbye on/off`, `.setwelcome <text>`, `.setgoodbye <text>`, `.groupinfo`, `.tagall [message]`, `.hidetag [message]`, `.kick @user`, `.promote @user`, `.demote @user`, `.add <number>`, `.poll Question | Option 1 | Option 2` |
-| Status | `.autoview on/off`, `.autoreact on/off`, `.setautoreact <emoji>`, `.antidelete on/off`, `.statussettings` |
-| Utilities | `.calc <expression>`, `.qr <text>`, `.shorturl <link>`, `.time [timezone]`, `.base64 encode/decode <text>`, `.remind <time> <text>`, `.reminders`, `.delreminder <id>` |
-
-See the detailed guides: [Groups](GROUPS.md) · [Status](STATUS.md) · [Utilities](UTILITIES.md) · [Games](GAMES.md) · [Moderation](MODERATION.md) · [AI](AI.md) · [Sessions](SESSIONS.md).
-
-## ⚙️ Configuration
+## ⚙️ CONFIGURATION
 
 | Variable | Purpose |
-| --- | --- |
+|:--|:--|
 | `OWNER_NUMBER` | Your WhatsApp number in international format |
 | `PREFIX` | Command prefix; defaults to `.` |
 | `SESSION_ID` | Optional Base64-encoded Baileys credentials for session restore; keep private |
 | `OPENAI_API_KEY` | Optional API key for a compatible AI provider |
-| `OPENAI_API_URL` | Optional compatible API endpoint |
+| `OPENAI_API_URL` | Optional compatible AI endpoint |
 | `OPENAI_MODEL` | Optional model name |
 | `DOWNLOADER_API_URL` | Optional external downloader endpoint |
 
-See [.env.example](.env.example). This starter does not automatically load a local `.env` file; configure variables in your shell or hosting dashboard.
+See [\.env.example](.env.example). This starter does not automatically load a local `.env` file; configure variables in your shell or hosting dashboard.
 
-**Owner privacy:** Set your own owner number in your private hosting configuration. Do not publish personal owner numbers or group IDs in this README.
+## 📚 PROJECT GUIDE
 
-## 📁 Project guide
+| File / Folder | Description |
+|:--|:--|
+| `index.js` | WhatsApp connection and event handling |
+| `src/config.js` | Bot configuration and branding |
+| `src/handlers.js` | Command routing |
+| `src/menu.js` | WhatsApp menu text |
+| `commands/` | Group, status and utility commands |
+| `lib/` | Group settings, status helpers and reminders |
+| `*.md` | Feature and deployment guides |
 
-- `index.js` — WhatsApp connection and event handling
-- `src/config.js` — bot configuration and branding
-- `src/handlers.js` — command routing
-- `src/menu.js` — WhatsApp menu text
-- `commands/` — group, status and utility commands
-- `lib/` — group settings, status helpers and reminders
-- `*.md` — feature and deployment guides
+## ⚠️ IMPORTANT NOTES
 
-## ⚠️ Known limitations
+- A published online pairing website is not included in this repository.
+- Pairing and live WhatsApp connectivity must be tested in the intended hosting environment.
+- Multi-session management is not yet implemented as a complete platform.
+- Advanced AI, media downloaders, and several expanded moderation features are not implemented in this starter.
+- The current `render.yaml` is a legacy draft. The app does not currently expose an HTTP listener; use a suitable long-running worker/container and persistent storage rather than deploying it as a web service without adapting the configuration.
+- Private-chat themes and another person's device settings cannot be forcibly changed by a WhatsApp bot.
 
-- Pairing and live WhatsApp connectivity have not been verified in this repository.
-- A hosted pairing-code website is not included.
-- Multi-session management and SESSION_ID import are not implemented as a complete platform.
-- Advanced AI, media downloaders and expanded moderation features are not implemented in this starter.
-- The current source configuration still controls the runtime bot name; this README refresh changes repository presentation only.
-- The deployment draft needs adjustment before it is suitable for a web-service deployment.
+## ⚖️ LEGAL & DISCLAIMER
 
-## 🤝 Community
+This project is provided for educational and personal use. You are responsible for how you configure and use it.
 
-Follow the [DIFASI BOT WhatsApp channel](https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p) for project updates.
+- Use only WhatsApp accounts, groups, and data you are authorized to manage.
+- Do not use the bot for spam, harassment, impersonation, or privacy violations.
+- Respect WhatsApp's Terms of Service and applicable laws.
+- The maintainers are not responsible for account restrictions, data loss, or misuse.
+- Never publish authentication credentials, session files, API keys, private phone numbers, or group identifiers.
+
+## 👨‍💻 DEVELOPER & COMMUNITY
+
+<p align="center">
+  <strong>FOREX WEAVER</strong><br>
+  Project updates and community announcements
+</p>
+
+<p align="center">
+  <a href="https://whatsapp.com/channel/0029VbEOZZ72phHKXvatyI1p"><img alt="Join the Forex Weaver WhatsApp channel" src="https://img.shields.io/badge/WHATSAPP%20CHANNEL-JOIN%20HERE-25D366?style=for-the-badge&logo=whatsapp&logoColor=white"></a>
+  <a href="https://github.com/Forexweav/DIFFERCE--DV-BOT-"><img alt="View source on GitHub" src="https://img.shields.io/badge/GITHUB-VIEW%20SOURCE-181717?style=for-the-badge&logo=github"></a>
+</p>
 
 ---
 
-<p align="center"><sub>DIFASI BOT 📊📈 · Built with Node.js and Baileys · Use responsibly and only with accounts and groups you are authorized to manage.</sub></p>
+<p align="center">
+  <strong>𝐅❼ℜᴇˣ ᵂᴇᴬｖᴱᖇ📊📈</strong><br>
+  <sub>Built with Node.js and Baileys · Stay connected · Use responsibly</sub>
+</p>
