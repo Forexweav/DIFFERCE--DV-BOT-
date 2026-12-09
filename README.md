@@ -30,17 +30,22 @@
 
 ## 🧩 FEATURE DIRECTORY
 
-| Category | Features currently present |
+The feature map below is grouped in the same compact **Category | Features** style as the reference README. It lists commands and behavior found in this repository's current source.
+
+| Category | Features |
 |:--|:--|
-| 👑 **CORE COMMANDS** | Menu, Ping, Alive, Owner information, configurable command prefix |
-| ⚙️ **BOT SETTINGS** | Prefix configuration and status settings |
-| 🛡️ **GROUP TOOLS** | Welcome/Goodbye settings, group information, member tagging and hidden mentions |
-| 👥 **GROUP MANAGEMENT** | Add, Kick, Promote, Demote, Poll |
-| 👁️ **STATUS TOOLS** | Auto-view toggle, auto-reaction toggle, reaction emoji setting |
-| 🗑️ **MESSAGE TOOLS** | Anti-delete setting |
-| 🧮 **UTILITIES** | Calculator, QR generator, URL shortener, timezone clock |
-| 🔐 **ENCODING** | Base64 encode/decode |
-| ⏰ **REMINDERS** | Create, list and delete personal reminders |
+| 👑 **OWNER TOOLS** | View bot settings, change command prefix, change bot mode, manage sudo users |
+| ⚙️ **BOT SETTINGS** | Public / Private / Inbox / Groups modes, persistent prefix and settings |
+| 🛡️ **GROUP SECURITY** | Anti-link, banned-word filter, warning counter, automatic removal after 3 warnings |
+| 👥 **GROUP MANAGEMENT** | Welcome / Goodbye messages, custom greeting text, Kick, Promote, Demote, Add, Tagall, Hidetag, Group Info, Polls |
+| 🗑️ **MESSAGE MODERATION** | Delete replied messages, lock / unlock group chat, update group name and description |
+| 👁️ **STATUS TOOLS** | Auto-view status, auto-react to status, set reaction emoji, status settings |
+| 🤖 **AI COMMANDS** | Ask AI, AI image generation, automatic chatbot, chatbot scope and conversation reset |
+| 🎮 **GAMES** | Rock-Paper-Scissors, Coin Flip |
+| 💰 **ECONOMY** | Balance, Daily Reward, Work, Gamble, Leaderboard |
+| 🎨 **STICKER TOOLS** | Create a sticker from a replied image or video |
+| 🧰 **UTILITIES** | Calculator, QR Code Generator, URL Shortener, Timezone Clock, Base64 Encoder / Decoder, Reminders |
+| ⬇️ **DOWNLOADERS** | Supported media download, YouTube audio (MP3), YouTube video, TikTok video |
 
 ## 🚀 QUICK START
 
@@ -71,18 +76,20 @@ Then follow the terminal QR/pairing flow and link the device through **WhatsApp 
 
 ## ⌨️ COMMAND QUICK REFERENCE
 
-| Area | Commands |
+| Category | Commands |
 |:--|:--|
-| **Core** | `.menu`, `.ping`, `.alive`, `.owner`, `.setprefix !` |
-| **Groups** | `.welcome on/off`, `.goodbye on/off`, `.setwelcome <text>`, `.setgoodbye <text>`, `.groupinfo`, `.tagall [message]`, `.hidetag [message]` |
-| **Moderation** | `.kick @user`, `.promote @user`, `.demote @user`, `.add <number>` |
-| **Polls** | `.poll Question | Option 1 | Option 2` |
+| **Owner / Core** | `.menu`, `.help`, `.ping`, `.alive`, `.owner` |
+| **Bot Settings** | `.settings`, `.setprefix <prefix>`, `.setmode <mode>`, `.public`, `.private`, `.inbox`, `.groups`, `.sudolist`, `.addsudo <number>`, `.delsudo <number>` |
+| **Group Management** | `.welcome on/off`, `.goodbye on/off`, `.setwelcome <text>`, `.setgoodbye <text>`, `.groupinfo`, `.tagall [message]`, `.hidetag [message]`, `.add <number>`, `.kick @user`, `.promote @user`, `.demote @user`, `.poll Question | Option 1 | Option 2` |
+| **Group Security** | `.antilink on/off`, `.antiword add/remove/list <word>`, `.warn @user`, `.warnings @user`, `.resetwarn @user`, `.purge`, `.lock`, `.unlock`, `.setdesc <text>`, `.setname <name>` |
 | **Status** | `.autoview on/off`, `.autoreact on/off`, `.setautoreact <emoji>`, `.antidelete on/off`, `.statussettings` |
-| **Utilities** | `.calc <expression>`, `.qr <text>`, `.shorturl <link>`, `.time [timezone]` |
-| **Encoding** | `.base64 encode/decode <text>` |
-| **Reminders** | `.remind <time> <text>`, `.reminders`, `.delreminder <id>` |
+| **AI** | `.ai <question>`, `.imagine <description>`, `.chatbot on/off/status`, `.chatbot scope private/groups/both`, `.chatbot reset` |
+| **Games & Economy** | `.rock`, `.paper`, `.scissors`, `.coinflip heads/tails`, `.balance`, `.daily`, `.work`, `.gamble <amount>`, `.leaderboard` |
+| **Stickers** | `.sticker` (reply to an image or short video) |
+| **Downloads** | `.download <URL>`, `.ytmp3 <URL>`, `.ytmp4 <URL>`, `.song <URL>`, `.ytvideo <URL>`, `.tiktok <URL>` |
+| **Utilities** | `.calc <expression>`, `.qr <text>`, `.shorturl <URL>`, `.time [timezone]`, `.base64 encode/decode <text>`, `.remind <time> <text>`, `.reminders`, `.delreminder <id>` |
 
-More documentation: [Groups](GROUPS.md) · [Status](STATUS.md) · [Utilities](UTILITIES.md) · [Games](GAMES.md) · [Moderation](MODERATION.md) · [AI](AI.md) · [Sessions](SESSIONS.md).
+More documentation: [Core](CORE.md) · [Groups](GROUPS.md) · [Moderation](MODERATION.md) · [Status](STATUS.md) · [AI](AI.md) · [Games & Economy](GAMES.md) · [Downloads](DOWNLOADS.md) · [Stickers](STICKERS.md) · [Utilities](UTILITIES.md) · [Sessions](SESSIONS.md).
 
 ## ⚙️ CONFIGURATION
 
