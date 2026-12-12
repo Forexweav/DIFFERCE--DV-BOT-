@@ -56,6 +56,26 @@ function safeCalculate(expression) {
   return result;
 }
 
+async function getJson(url) {
+  const response = await fetch(url, {
+    headers: { 'User-Agent': 'DIFASI-BOT/1.0' }
+  });
+  if (!response.ok) throw new Error('Service returned HTTP ' + response.status);
+  return response.json();
+}
+
+const WEATHER_CODES = {
+  0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+  45: 'Fog', 48: 'Depositing rime fog', 51: 'Light drizzle', 53: 'Moderate drizzle',
+  55: 'Dense drizzle', 56: 'Light freezing drizzle', 57: 'Dense freezing drizzle',
+  61: 'Slight rain', 63: 'Moderate rain', 65: 'Heavy rain', 66: 'Light freezing rain',
+  67: 'Heavy freezing rain', 71: 'Slight snowfall', 73: 'Moderate snowfall',
+  75: 'Heavy snowfall', 77: 'Snow grains', 80: 'Slight rain showers',
+  81: 'Moderate rain showers', 82: 'Violent rain showers', 85: 'Slight snow showers',
+  86: 'Heavy snow showers', 95: 'Thunderstorm', 96: 'Thunderstorm with slight hail',
+  99: 'Thunderstorm with heavy hail'
+};
+
 module.exports = function registerUtilityCommands(register) {
   register(['calc'], 'Utilities', false, 'Calculate a mathematical expression', async ctx => {
     const expression = ctx.args.join(' ');
@@ -64,6 +84,46 @@ module.exports = function registerUtilityCommands(register) {
       await ctx.reply(expression + ' = ' + safeCalculate(expression));
     } catch (error) {
       await ctx.reply(error.message || 'Invalid calculation.');
+    }
+  });
+
+  register(['weather'], 'Utilities', false, 'Show current weather for a city', async ctx => {
+    const city = ctx.args.join(' ').trim();
+    if (!city) return ctx.reply('Use: .weather Kampala');
+    try {
+      const geo = await getJson('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&format=json&name=' + encodeURIComponent(city));
+      const place = geo.results && geo.results[0];
+      if (!place) return ctx.reply('Could not find that place. Try: .weather Kampala');
+      const weather = await getJson('https://api.open-meteo.com/v1/forecast?latitude=' + place.latitude + '&longitude=' + place.longitude + '&current=temperature_2m,relative_humidity_2m,apparent_temperature,weather_code,wind_speed_10m&timezone=auto');
+      const current = weather.current;
+      const description = WEATHER_CODES[current.weather_code] || 'Unknown conditions';
+      await ctx.reply([
+        '*Weather — ' + place.name + '*' + (place.country ? ', ' + place.country : ''),
+        'Condition: ' + description,
+        'Temperature: ' + current.temperature_2m + '°C',
+        'Feels like: ' + current.apparent_temperature + '°C',
+        'Humidity: ' + current.relative_humidity_2m + '%',
+        'Wind: ' + current.wind_speed_10m + ' km/h',
+        'Timezone: ' + weather.timezone
+      ].join('\n'));
+    } catch (_) {
+      await ctx.reply('Could not get weather information right now. Please try again later.');
+    }
+  });
+
+  register(['translate'], 'Utilities', false, 'Translate text to another language', async ctx => {
+    const target = (ctx.args[0] || '').toLowerCase();
+    const text = ctx.args.slice(1).join(' ').trim();
+    if (!target || !text) return ctx.reply('Use: .translate sw Hello, how are you?');
+    try {
+      const response = await fetch('https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=' + encodeURIComponent(target) + '&dt=t&q=' + encodeURIComponent(text));
+      if (!response.ok) throw new Error('Translation service returned HTTP ' + response.status);
+      const data = await response.json();
+      const translated = (data[0] || []).map(item => item && item[0]).filter(Boolean).join('');
+      if (!translated) throw new Error('No translation returned');
+      await ctx.reply('*Translation (' + target + '):*\n' + translated);
+    } catch (_) {
+      await ctx.reply('Could not translate that text. Please try again later.');
     }
   });
 
